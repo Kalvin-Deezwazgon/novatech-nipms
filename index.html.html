@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIPMS – NovaTech IT Project Management System (Throw-away Prototype)</title>
+<style>
+:root{--navy:#0f2346;--navy2:#16305c;--blue:#1f5fbf;--blue-l:#e8f0fc;--bg:#f3f5f9;--card:#fff;--line:#dfe4ec;--text:#1d2634;--muted:#5d6878;--green:#1e8a4c;--green-l:#e5f5ec;--amber:#b86e00;--amber-l:#fff3dc;--red:#c0392b;--red-l:#fdecea;--grey-l:#eef0f3;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+a{color:var(--blue);text-decoration:none}
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;background:var(--navy);color:#cfd8e8;flex-shrink:0;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;letter-spacing:.5px}
+.brand b{display:block;color:#fff;font-size:15px}.brand small{font-size:11px;color:#9fb0cc}
+.nav{padding:10px 8px;flex:1}
+.nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7f93b5;padding:14px 12px 6px}
+.nav a{display:flex;align-items:center;gap:10px;color:#cfd8e8;padding:9px 12px;border-radius:6px;margin:1px 0}
+.nav a:hover{background:var(--navy2);color:#fff}
+.nav a.active{background:var(--blue);color:#fff}
+.nav svg,.ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.side-foot{padding:12px 16px;font-size:11px;color:#8396b6;border-top:1px solid rgba(255,255,255,.08)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 24px;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0;flex:1;min-width:180px}
+.demo-date{display:flex;align-items:center;gap:6px;background:var(--grey-l);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:13px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;font-weight:600;font-size:12px}
+.banner{background:#fff8e6;border-bottom:1px solid #f2deb0;color:#7a5a12;font-size:12px;padding:6px 24px}
+.content{padding:22px 24px 40px;max-width:1280px;width:100%}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:2fr 1fr}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.sidebar{width:72px}.brand div,.nav .sec,.nav a span,.side-foot{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi{display:flex;gap:12px;align-items:center}.kpi .kic{width:40px;height:40px;border-radius:8px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center}
+.kpi .v{font-size:22px;font-weight:700}.kpi .l{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;background:#f7f9fc;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td b{white-space:nowrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-green{background:var(--green-l);color:var(--green)}.b-amber{background:var(--amber-l);color:var(--amber)}.b-red{background:var(--red-l);color:var(--red)}.b-blue{background:var(--blue-l);color:var(--blue)}.b-grey{background:var(--grey-l);color:var(--muted)}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(.95)}.btn.sec{background:#fff;color:var(--blue)}.btn.ghost{background:#fff;color:var(--text);border-color:var(--line)}
+.btn.ok{background:var(--green);border-color:var(--green)}.btn.danger{background:#fff;color:var(--red);border-color:#e5b5af}
+.btn.sm{padding:4px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.form{display:grid;gap:14px}.form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:12px;font-weight:600;color:#3b4656;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #cdd5e1;border-radius:6px;padding:8px 10px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid #bcd3f5;border-color:var(--blue)}
+textarea{min-height:70px;resize:vertical}
+.err{color:var(--red);font-size:12px;margin-top:4px}
+.invalid{border-color:var(--red)!important}
+.muted{color:var(--muted)}.small{font-size:12px}
+.progress{height:8px;background:#e7ebf1;border-radius:99px;overflow:hidden;min-width:80px}.progress i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.list{display:grid;gap:10px}.li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.dl{display:grid;grid-template-columns:170px 1fr;gap:8px 12px}.dl dt{color:var(--muted)}.dl dd{margin:0;font-weight:500}
+.notice{border-radius:6px;padding:10px 12px;font-size:13px;margin-bottom:12px}.n-info{background:var(--blue-l);color:#174a94}.n-warn{background:var(--amber-l);color:#7c4a00}.n-err{background:var(--red-l);color:#8e2a20}.n-ok{background:var(--green-l);color:#14603a}
+#toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:8px;z-index:50}
+.toast{background:#13233f;color:#fff;padding:10px 14px;border-radius:6px;min-width:260px;max-width:380px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:13px;border-left:4px solid #4f8ef0}
+.toast.ok{border-color:#3cc27a}.toast.err{border-color:#ff6b5b}
+.modal-bg{position:fixed;inset:0;background:rgba(15,35,70,.45);display:grid;place-items:center;z-index:40}
+.modal{background:#fff;border-radius:10px;width:min(620px,94vw);max-height:90vh;overflow:auto;padding:20px 22px}
+.modal h2{margin:0 0 14px;font-size:17px}
+/* login */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:#fff}
+.login-hero{background:var(--navy);color:#dbe4f3;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.login-hero h2{color:#fff;font-size:26px;margin:28px 0 10px;line-height:1.3}
+.login-hero ul{padding-left:18px;line-height:1.9;color:#b8c6de}
+.login-form{padding:48px 56px;display:flex;flex-direction:column;justify-content:center;max-width:560px}
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.role-grid button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 4px;cursor:pointer;font-size:12px;color:var(--text)}
+.role-grid button:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:900px){.login-wrap{grid-template-columns:1fr}.login-hero{display:none}}
+.stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:22px;color:#c9d0db;cursor:pointer;padding:0}.stars button.on{color:#e9a400}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar span{width:150px;font-size:12px;color:var(--muted)}.bar .progress{flex:1;height:12px}
+.file-drop{border:1.5px dashed #b9c4d6;border-radius:8px;padding:14px;text-align:center;color:var(--muted);background:#fafbfd}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toasts"></div>
+<div id="modal"></div>
+<script>
+/* =========================================================================
+   NIPMS throw-away prototype (Group 37, CT046-3-2-SDM).
+   All names, companies, projects and amounts are FICTIONAL demonstration data.
+   No backend, database, real authentication, e-mail or payment gateway is used.
+   Data is kept in the browser's localStorage so a demonstration survives a refresh.
+   ========================================================================= */
+const STORE_KEY = 'nipms_demo_v1';
+const ICON = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+  folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 010 6M21 20c0-2.6-1.7-4.8-4-5.6"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+  truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
+  task:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  bell:'<path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/>',
+  logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  refresh:'<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>'
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24">${ICON[n]||''}</svg>`;
+
+/* ---------------- seed (fictional) data ---------------- */
+function seed() {
+  return {
+    today: '2027-03-01', nextRef: 3, nextReq: 108, nextPay: 7, nextCR: 3, nextMeet: 4, nextTask: 20,
+    settings: { approvalDays: 14, initialPct: 30 },
+    session: null,
+    users: [
+      {id:'U01',email:'client@demo.nipms',name:'Daniel Tan',role:'Client',clientId:'C01',active:true},
+      {id:'U02',email:'pm@demo.nipms',name:'Aisyah Rahman',role:'Project Manager',empId:'E01',active:true},
+      {id:'U03',email:'team@demo.nipms',name:'Kevin Lim',role:'Project Team Member',empId:'E02',active:true},
+      {id:'U04',email:'finance@demo.nipms',name:'Siti Noor',role:'Finance Officer',active:true},
+      {id:'U05',email:'admin@demo.nipms',name:'Raj Kumar',role:'Administrator',active:true},
+      {id:'U06',email:'management@demo.nipms',name:'Michael Chen',role:'Management',active:true},
+      {id:'U07',email:'supplier@demo.nipms',name:'Lydia Goh',role:'Supplier',supplierId:'S01',active:true},
+      {id:'U08',email:'nurul@greenleaf.demo',name:'Nurul Huda',role:'Client',clientId:'C02',active:true},
+      {id:'U09',email:'jason@orbit.demo',name:'Jason Ong',role:'Client',clientId:'C03',active:true},
+      {id:'U10',email:'sales@devtools.demo',name:'Ravi Menon',role:'Supplier',supplierId:'S03',active:true}
+    ],
+    clients: [
+      {id:'C01',company:'Harbourline Logistics (Demo)',contact:'Daniel Tan',phone:'012-345 6701'},
+      {id:'C02',company:'Greenleaf Clinics (Demo)',contact:'Nurul Huda',phone:'013-222 4402'},
+      {id:'C03',company:'Orbit Learning Centre (Demo)',contact:'Jason Ong',phone:'016-880 1203'}
+    ],
+    employees: [
+      {id:'E01',name:'Aisyah Rahman',title:'Project Manager',skills:['Scrum','Planning'],avail:'Available'},
+      {id:'E02',name:'Kevin Lim',title:'Software Engineer',skills:['Node.js','PostgreSQL','REST APIs'],avail:'Partially booked'},
+      {id:'E03',name:'Priya Nair',title:'UI/UX Designer',skills:['Figma','HTML/CSS'],avail:'Available'},
+      {id:'E04',name:'Farid Hakim',title:'Software Tester',skills:['Jest','Postman'],avail:'Partially booked'},
+      {id:'E05',name:'Mei Ling Wong',title:'Business Analyst',skills:['Requirements','UML'],avail:'Available'},
+      {id:'E06',name:'Arjun Das',title:'Software Engineer',skills:['JavaScript','Express.js'],avail:'Available'},
+      {id:'E07',name:'Hannah Lee',title:'Software Engineer',skills:['Node.js','React'],avail:'Fully booked'}
+    ],
+    requests: [
+      {id:'REQ-0101',clientId:'C01',title:'Fleet Tracking Web Portal',type:'Web application',desc:'Portal to track delivery trucks on a map.',reqs:'Live vehicle map, trip history, driver reports.',budget:90000,due:'2027-08-31',docs:['fleet_requirements.pdf'],status:'Confirmed',created:'2026-12-02'},
+      {id:'REQ-0102',clientId:'C02',title:'Clinic Appointment System',type:'Web application',desc:'Online booking for three clinics.',reqs:'Booking, reminders, doctor schedules.',budget:50000,due:'2027-03-31',docs:[],status:'Confirmed',created:'2026-10-15'},
+      {id:'REQ-0103',clientId:'C01',title:'Warehouse Inventory Dashboard',type:'Web application',desc:'Dashboard showing stock levels across two warehouses.',reqs:'Stock levels, low-stock alerts, monthly report.',budget:40000,due:'2027-07-30',docs:['inventory_scope.docx'],status:'Proposal Sent',created:'2027-02-10'},
+      {id:'REQ-0104',clientId:'C03',title:'Online Course Enrolment Portal',type:'Web application',desc:'Students enrol and pay for short courses online.',reqs:'Course catalogue, enrolment, attendance list.',budget:35000,due:'2027-09-15',docs:[],status:'Submitted',created:'2027-02-26'},
+      {id:'REQ-0105',clientId:'C01',title:'Customer Feedback Kiosk App',type:'Mobile application',desc:'Tablet kiosk to collect customer feedback at depots.',reqs:'Offline survey, daily upload, summary charts.',budget:28000,due:'2027-06-30',docs:[],status:'Proposal Sent',created:'2027-02-05'},
+      {id:'REQ-0106',clientId:'C03',title:'Staff Training Records System',type:'Web application',desc:'Track staff training sessions and certificates.',reqs:'Training calendar, certificate upload, reports.',budget:33000,due:'2027-08-01',docs:[],status:'Awaiting Initial Payment',created:'2027-01-20'},
+      {id:'REQ-0107',clientId:'C02',title:'Pharmacy Stock Mobile App',type:'Mobile application',desc:'Mobile app for pharmacy stock checks.',reqs:'Barcode scanning, stock alerts.',budget:60000,due:'2027-05-30',docs:[],status:'Closed (Rejected)',created:'2026-12-20'},
+      {id:'REQ-0099',clientId:'C03',title:'HR Leave Portal',type:'Web application',desc:'Leave applications and approvals.',reqs:'Leave forms, approvals, balances.',budget:30000,due:'2026-11-30',docs:[],status:'Confirmed',created:'2026-05-10'}
+    ],
+    proposals: [
+      {id:'PRO-0101',reqId:'REQ-0101',cost:85000,weeks:24,deliverables:'Tracking portal, admin console, user guide',terms:'30% initial payment; balance on acceptance.',issued:'2026-12-10',deadline:'2026-12-24',status:'Approved'},
+      {id:'PRO-0102',reqId:'REQ-0102',cost:48000,weeks:16,deliverables:'Booking website, reminder service set-up, training',terms:'30% initial payment; balance on acceptance.',issued:'2026-10-25',deadline:'2026-11-08',status:'Approved'},
+      {id:'PRO-0103',reqId:'REQ-0103',cost:38500,weeks:14,deliverables:'Inventory dashboard, alert rules, monthly report template',terms:'30% initial payment; balance on acceptance.',issued:'2027-02-20',deadline:'2027-03-06',status:'Pending'},
+      {id:'PRO-0105',reqId:'REQ-0105',cost:26000,weeks:10,deliverables:'Kiosk app, upload service, summary dashboard',terms:'30% initial payment; balance on acceptance.',issued:'2027-02-16',deadline:'2027-03-02',status:'Pending'},
+      {id:'PRO-0106',reqId:'REQ-0106',cost:32000,weeks:12,deliverables:'Training records system and reports',terms:'30% initial payment; balance on acceptance.',issued:'2027-01-28',deadline:'2027-02-11',status:'Approved'},
+      {id:'PRO-0107',reqId:'REQ-0107',cost:62000,weeks:20,deliverables:'Pharmacy stock app',terms:'30% initial payment; balance on acceptance.',issued:'2027-01-05',deadline:'2027-01-19',status:'Rejected'},
+      {id:'PRO-0099',reqId:'REQ-0099',cost:30000,weeks:14,deliverables:'Leave portal',terms:'30% initial payment; balance on acceptance.',issued:'2026-05-20',deadline:'2026-06-03',status:'Approved'}
+    ],
+    projects: [
+      {ref:'NT-2027-0001',reqId:'REQ-0101',status:'In Progress',start:'2027-01-11',end:'2027-06-25',team:['E01','E02','E03','E04'],docs:['architecture_v1.pdf','sprint3_review_notes.docx'],issues:[{id:'IS-01',text:'Map tiles load slowly on older tablets',by:'Kevin Lim',status:'Open'}],accepted:null},
+      {ref:'NT-2027-0002',reqId:'REQ-0102',status:'Ready for Acceptance',start:'2026-11-09',end:'2027-02-26',team:['E01','E06','E04'],docs:['uat_signoff_draft.pdf'],issues:[],accepted:null},
+      {ref:'NT-2026-0014',reqId:'REQ-0099',status:'Completed',start:'2026-06-08',end:'2026-09-11',team:['E01','E06'],docs:[],issues:[],accepted:'2026-09-18'}
+    ],
+    milestones: [
+      {id:'MS-1',ref:'NT-2027-0001',name:'Requirements signed off',due:'2027-01-22',done:true},
+      {id:'MS-2',ref:'NT-2027-0001',name:'UI prototype approved',due:'2027-02-12',done:true},
+      {id:'MS-3',ref:'NT-2027-0001',name:'Tracking module delivered',due:'2027-04-16',done:false},
+      {id:'MS-4',ref:'NT-2027-0001',name:'User acceptance testing',due:'2027-06-11',done:false},
+      {id:'MS-5',ref:'NT-2027-0002',name:'Booking module delivered',due:'2027-01-15',done:true},
+      {id:'MS-6',ref:'NT-2027-0002',name:'User acceptance testing',due:'2027-02-19',done:true},
+      {id:'MS-7',ref:'NT-2026-0014',name:'Go-live',due:'2026-09-11',done:true}
+    ],
+    tasks: [
+      {id:'T-11',ref:'NT-2027-0001',title:'Build vehicle location API',emp:'E02',due:'2027-03-12',progress:60,status:'In Progress'},
+      {id:'T-12',ref:'NT-2027-0001',title:'Design live map screen',emp:'E03',due:'2027-03-05',progress:90,status:'In Progress'},
+      {id:'T-13',ref:'NT-2027-0001',title:'Write API test cases',emp:'E04',due:'2027-03-19',progress:20,status:'In Progress'},
+      {id:'T-14',ref:'NT-2027-0001',title:'Trip history report',emp:'E02',due:'2027-04-02',progress:0,status:'Not Started'},
+      {id:'T-15',ref:'NT-2027-0002',title:'Fix reminder time-zone bug',emp:'E06',due:'2027-02-20',progress:100,status:'Done'},
+      {id:'T-16',ref:'NT-2027-0002',title:'Final regression test',emp:'E04',due:'2027-02-24',progress:100,status:'Done'}
+    ],
+    payments: [
+      {id:'PAY-001',reqId:'REQ-0101',type:'Initial',amount:25500,ref:'HLB-TRX-55821',date:'2026-12-28',status:'Verified'},
+      {id:'PAY-002',reqId:'REQ-0102',type:'Initial',amount:14400,ref:'MBB-TRX-10937',date:'2026-11-04',status:'Verified'},
+      {id:'PAY-003',reqId:'REQ-0106',type:'Initial',amount:5000,ref:'CIMB-TRX-77310',date:'2027-02-08',status:'Pending Verification'},
+      {id:'PAY-004',reqId:'REQ-0099',type:'Initial',amount:9000,ref:'PBB-TRX-20411',date:'2026-06-01',status:'Verified'},
+      {id:'PAY-005',reqId:'REQ-0099',type:'Final',amount:21000,ref:'PBB-TRX-30598',date:'2026-09-25',status:'Verified'},
+      {id:'PAY-006',reqId:'REQ-0101',type:'Change',amount:1500,ref:'HLB-TRX-60012',date:'2027-02-15',status:'Verified'}
+    ],
+    meetings: [
+      {id:'MT-1',ref:'NT-2027-0001',date:'2027-03-04',time:'10:00',agenda:'Sprint review: live map screen',participants:'Daniel Tan, Aisyah Rahman, Priya Nair',status:'Confirmed',outcome:''},
+      {id:'MT-2',ref:'NT-2027-0001',date:'2027-02-11',time:'15:00',agenda:'UI prototype walkthrough',participants:'Daniel Tan, Aisyah Rahman, Priya Nair',status:'Completed',outcome:'Prototype approved with two colour changes.'},
+      {id:'MT-3',ref:'NT-2027-0002',date:'2027-03-03',time:'14:00',agenda:'Final acceptance demonstration',participants:'Nurul Huda, Aisyah Rahman',status:'Confirmed',outcome:''}
+    ],
+    changes: [
+      {id:'CR-001',ref:'NT-2027-0001',title:'Add driver fatigue alerts',desc:'Alert dispatchers when a driver exceeds 4 hours of continuous driving.',by:'Daniel Tan',cost:4000,days:7,status:'Awaiting Client Approval'},
+      {id:'CR-002',ref:'NT-2027-0001',title:'Show depot names on map',desc:'Display depot labels on the live map.',by:'Kevin Lim',cost:1500,days:2,status:'Approved'}
+    ],
+    suppliers: [
+      {id:'S01',company:'CloudNest Hosting (Demo)',contact:'Lydia Goh',category:'Cloud hosting',docs:'SSM cert, SLA',status:'Approved'},
+      {id:'S02',company:'SecureGate Cyber (Demo)',contact:'Hafiz Ismail',category:'Cybersecurity services',docs:'SSM cert, ISO 27001 cert',status:'Approved'},
+      {id:'S03',company:'DevTools Asia (Demo)',contact:'Ravi Menon',category:'Software licences',docs:'SSM cert',status:'Pending'}
+    ],
+    agreements: [
+      {id:'AG-01',supplierId:'S01',service:'Cloud server hosting',unit:'server-month',rate:450,charge:5},
+      {id:'AG-02',supplierId:'S02',service:'Penetration testing',unit:'day',rate:1200,charge:5},
+      {id:'AG-03',supplierId:'S03',service:'Developer IDE licence',unit:'seat-month',rate:60,charge:4}
+    ],
+    usage: [
+      {id:'SU-1',agId:'AG-01',ref:'NT-2027-0001',month:'2027-01',qty:2},
+      {id:'SU-2',agId:'AG-01',ref:'NT-2027-0002',month:'2027-01',qty:1},
+      {id:'SU-3',agId:'AG-01',ref:'NT-2027-0001',month:'2027-02',qty:2},
+      {id:'SU-4',agId:'AG-01',ref:'NT-2027-0002',month:'2027-02',qty:1},
+      {id:'SU-5',agId:'AG-02',ref:'NT-2027-0001',month:'2027-02',qty:2}
+    ],
+    statements: [
+      {id:'ST-2027-01-S01',supplierId:'S01',month:'2027-01',gross:1350,charge:67.5,net:1282.5,status:'Paid'}
+    ],
+    feedback: [
+      {ref:'NT-2026-0014',quality:4,comm:5,delivery:4,overall:4,comment:'Clear updates every sprint. Delivered one week late.',date:'2026-09-20'}
+    ],
+    notifications: [
+      {to:'C01',text:'Proposal PRO-0103 is waiting for your approval (deadline 06 Mar 2027).',date:'2027-02-20'},
+      {to:'C01',text:'Change request CR-001 needs your approval (RM 4,000, +7 days).',date:'2027-02-27'},
+      {to:'C01',text:'Meeting on 04 Mar 2027 10:00 confirmed by Aisyah Rahman.',date:'2027-02-26'}
+    ]
+  };
+}
+
+/* ---------------- state and helpers ---------------- */
+let S;
+function load(){ try{ S = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){ S=null; } if(!S) S = seed(); }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function resetDemo(){ S = seed(); save(); toast('Demonstration data has been reset.','ok'); location.hash='#/login'; render(); }
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = (v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = (n)=>{ const v=Number(n); return 'RM\u00a0'+v.toLocaleString('en-MY',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}); };
+const fmtD = (d)=>{ if(!d) return '-'; const x=new Date(d+'T00:00:00Z'); return x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}); };
+const addDays=(d,n)=>{ const x=new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
+const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000);
+const req=(id)=>S.requests.find(r=>r.id===id);
+const client=(id)=>S.clients.find(c=>c.id===id);
+const emp=(id)=>S.employees.find(e=>e.id===id);
+const prop=(reqId)=>S.proposals.find(p=>p.reqId===reqId);
+const proj=(ref)=>S.projects.find(p=>p.ref===ref);
+const projByReq=(reqId)=>S.projects.find(p=>p.reqId===reqId);
+const sup=(id)=>S.suppliers.find(s=>s.id===id);
+const ag=(id)=>S.agreements.find(a=>a.id===id);
+const me=()=>S.session && S.users.find(u=>u.id===S.session);
+const BADGE={'Approved':'green','Verified':'green','Confirmed':'green','Completed':'green','Done':'green','Paid':'green','Active':'green','In Progress':'blue','Pending':'amber','Submitted':'blue','Proposal Sent':'blue','Pending Verification':'amber','Awaiting Initial Payment':'amber','Awaiting Client Approval':'amber','Awaiting PM Evaluation':'amber','Ready for Acceptance':'amber','Issued':'blue','Not Started':'grey','Open':'amber','Resolved':'green','Rejected':'red','Expired':'red','Cancelled':'red','Closed (Rejected)':'red','Incomplete':'red','Unconfirmed':'red','Inactive':'grey','Available':'green','Partially booked':'amber','Fully booked':'red','Outstanding':'amber'};
+const badge=(s)=>`<span class="badge b-${BADGE[s]||'grey'}">${esc(s)}</span>`;
+const bar=(p)=>`<div class="row" style="flex-wrap:nowrap"><div class="progress" style="flex:1"><i style="width:${p}%"></i></div><span class="small muted">${p}%</span></div>`;
+function toast(msg,kind=''){ const t=document.createElement('div'); t.className='toast '+kind; t.textContent=msg; $('#toasts').appendChild(t); setTimeout(()=>t.remove(),4200); }
+function notify(to,text){ S.notifications.unshift({to,text,date:S.today}); }
+function modal(html){ $('#modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modal').innerHTML=''; }
+
+/* ---------------- business rules (from Task 3 decision table) ---------------- */
+function projectCost(ref){ const p=proj(ref); const pr=prop(p.reqId); const extra=S.changes.filter(c=>c.ref===ref&&c.status==='Approved').reduce((a,c)=>a+c.cost,0); return pr.cost+extra; }
+function paidFor(reqId){ return S.payments.filter(x=>x.reqId===reqId&&x.status==='Verified').reduce((a,x)=>a+x.amount,0); }
+function requiredInitial(reqId){ return Math.round(prop(reqId).cost*S.settings.initialPct/100); }
+function projectProgress(ref){ const t=S.tasks.filter(x=>x.ref===ref); if(!t.length) return 0; return Math.round(t.reduce((a,x)=>a+x.progress,0)/t.length); }
+// Rule 4: proposals not approved before the deadline expire and the request is cancelled.
+function runExpiryCheck(){
+  let n=0;
+  S.proposals.forEach(p=>{ if(p.status==='Pending' && S.today>p.deadline){ p.status='Expired'; const r=req(p.reqId); r.status='Cancelled'; notify(r.clientId,`Proposal ${p.id} expired on ${fmtD(p.deadline)}. Request ${r.id} has been cancelled.`); n++; } });
+  return n;
+}
+// Rule 1: confirm only when proposal Approved AND initial payment Verified; generate unique reference.
+function tryConfirm(reqId){
+  const p=prop(reqId), r=req(reqId);
+  const verifiedInitial=S.payments.some(x=>x.reqId===reqId&&x.type==='Initial'&&x.status==='Verified');
+  if(!p||p.status!=='Approved'||!verifiedInitial||projByReq(reqId)) return null;
+  let ref; do{ ref=`NT-${S.today.slice(0,4)}-${String(S.nextRef++).padStart(4,'0')}`; }while(proj(ref));
+  S.projects.push({ref,reqId,status:'Confirmed',start:'',end:'',team:['E01'],docs:[],issues:[],accepted:null});
+  r.status='Confirmed';
+  notify(r.clientId,`Project confirmed. Your project reference number is ${ref}.`);
+  return ref;
+}
+function advanceDays(n){ S.today=addDays(S.today,n); const k=runExpiryCheck(); save(); toast(`Demo date moved to ${fmtD(S.today)}.`+(k?` ${k} proposal(s) expired and the related request(s) were cancelled.`:''), k?'err':''); render(); }
+
+/* ---------------- navigation per role ---------------- */
+const NAV={
+ 'Client':[['Overview'],['dashboard','home','Dashboard'],['request','plus','New Project Request'],['proposals','file','Proposals'],['payments','card','Payments'],['Delivery'],['projects','folder','My Projects'],['meetings','cal','Meetings & Changes'],['completion','star','Acceptance & Feedback']],
+ 'Project Manager':[['Overview'],['pmdash','home','PM Dashboard'],['proposals','file','Requests & Proposals'],['Delivery'],['projects','folder','Projects & Team'],['meetings','cal','Meetings & Changes'],['completion','check','Completion']],
+ 'Project Team Member':[['Overview'],['projects','task','My Tasks & Projects'],['meetings','cal','Meetings & Changes']],
+ 'Finance Officer':[['Finance'],['finance','money','Finance & Payments'],['suppliers','truck','Supplier Agreements'],['reports','chart','Reports']],
+ 'Administrator':[['Administration'],['admin','users','User Management'],['suppliers','truck','Supplier Management'],['reports','chart','Reports']],
+ 'Management':[['Insights'],['reports','chart','Management Dashboard']],
+ 'Supplier':[['Supplier'],['supplier','truck','My Supplier Account']]
+};
+const HOME={'Client':'dashboard','Project Manager':'pmdash','Project Team Member':'projects','Finance Officer':'finance','Administrator':'admin','Management':'reports','Supplier':'supplier'};
+const TITLE={dashboard:'Client Dashboard',request:'New Project Request',proposals:'Project Proposals and Approval',payments:'Payment and Project Confirmation',pmdash:'Project Manager Dashboard',projects:'Project and Team Management',meetings:'Meetings and Change Requests',suppliers:'Supplier Management',supplier:'Supplier Account',finance:'Finance and Payment Management',completion:'Project Completion and Feedback',reports:'Management Dashboard and Reports',admin:'User and Access Management'};
+
+function route(){ return (location.hash.replace('#/','')||'login').split('?')[0]; }
+function go(r){ location.hash='#/'+r; }
+window.addEventListener('hashchange',()=>render());
+
+function render(){
+  runExpiryCheck(); save();
+  const u=me(); let r=route();
+  if(!u){ if(r!=='login'&&r!=='register') r='login'; return renderLogin(r); }
+  const allowed=NAV[u.role].filter(x=>x.length>1).map(x=>x[0]);
+  if(!allowed.includes(r)) { r=HOME[u.role]; history.replaceState(null,'','#/'+r); }
+  const nav=NAV[u.role].map(x=>x.length===1?`<div class="sec">${x[0]}</div>`:`<a href="#/${x[0]}" class="${x[0]===r?'active':''}">${ic(x[1])}<span>${x[2]}</span></a>`).join('');
+  $('#root').innerHTML=`<div class="app">
+   <aside class="sidebar"><div class="brand"><div class="logo">NT</div><div><b>NIPMS</b><small>NovaTech Solutions</small></div></div>
+   <nav class="nav">${nav}</nav>
+   <div class="side-foot">Throw-away prototype v1.0<br>Group 37 · CT046-3-2-SDM<br><a href="javascript:void(0)" onclick="if(confirm('Reset all demonstration data?'))resetDemo()" style="color:#9fc1ff">Reset demonstration data</a></div></aside>
+   <div class="main">
+    <div class="banner">Demonstration prototype: all companies, people, projects and amounts are fictional. No real payments, e-mails or database are used.</div>
+    <div class="topbar"><h1>${TITLE[r]}</h1>
+      <div class="demo-date" title="Simulated system date used to demonstrate approval deadlines">${ic('clock')} Demo date: <b id="demoDate">${fmtD(S.today)}</b>
+        <button class="btn ghost sm" onclick="advanceDays(1)">+1 day</button><button class="btn ghost sm" onclick="advanceDays(7)">+7 days</button></div>
+      <select style="width:auto" title="Switch demonstration role" onchange="switchRole(this.value)">${S.users.filter(x=>['U01','U02','U03','U04','U05','U06','U07'].includes(x.id)).map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>Demo role: ${x.role}</option>`).join('')}</select>
+      <div class="user-chip"><div class="avatar">${u.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div><b>${esc(u.name)}</b><div class="small muted">${esc(u.role)}</div></div></div>
+      <button class="btn ghost sm" onclick="logout()" title="Log out">${ic('logout')}</button>
+    </div>
+    <div class="content" id="view">${VIEWS[r](u)}</div></div></div>`;
+  if(AFTER[r]) AFTER[r](u);
+}
+function switchRole(id){ S.session=id; save(); const u=me(); toast(`Switched to ${u.role} (${u.name}).`); go(HOME[u.role]); render(); }
+function logout(){ S.session=null; save(); go('login'); render(); }
+
+/* ---------------- Interface 1: login and registration ---------------- */
+let regTab='client';
+function renderLogin(r){
+  const demo=[['U01','Client'],['U02','Project Manager'],['U03','Team Member'],['U04','Finance Officer'],['U05','Administrator'],['U06','Management'],['U07','Supplier']];
+  $('#root').innerHTML=`<div class="login-wrap">
+   <div class="login-hero"><div class="brand" style="border:0;padding:0"><div class="logo">NT</div><div><b>NovaTech Solutions</b><small>IT Project Management System</small></div></div>
+     <div><h2>One place for client requests, projects, suppliers and payments.</h2>
+     <ul><li>Submit project requests and approve proposals online</li><li>Track project progress, meetings and change requests</li><li>Supplier registration and monthly statements</li><li>Dashboards for management decisions</li></ul></div>
+     <div class="small" style="color:#8ea2c4">Throw-away prototype for demonstration only. All data is fictional.</div></div>
+   <div class="login-form">${r==='register'?registerForm():loginForm(demo)}</div></div>`;
+}
+function loginForm(demo){
+  return `<h2 style="margin:0 0 4px">Sign in to NIPMS</h2><p class="muted" style="margin:0 0 20px">Use your registered e-mail address and password.</p>
+  <div id="loginMsg"></div>
+  <form class="form" onsubmit="return doLogin(event)" novalidate>
+   <div><label>E-mail address</label><input id="lgEmail" type="email" placeholder="name@company.com"></div>
+   <div><label>Password</label><input id="lgPass" type="password" placeholder="••••••••"></div>
+   <button class="btn" style="justify-content:center">Log in</button></form>
+  <div class="row between" style="margin:14px 0 22px"><span class="small muted">New to NovaTech?</span><a href="#/register" class="small"><b>Register as a client or supplier</b></a></div>
+  <div class="card" style="background:#f9fbfe"><div class="small" style="font-weight:600;margin-bottom:8px">Demonstration roles (password for all: Demo@123)</div>
+  <div class="role-grid">${demo.map(d=>`<button onclick="demoLogin('${d[0]}')">${d[1]}</button>`).join('')}</div><div class="small" style="margin-top:10px"><a href="javascript:void(0)" onclick="if(confirm('Reset all demonstration data?'))resetDemo()">Reset demonstration data</a></div></div>`;
+}
+function doLogin(e){
+  e.preventDefault(); const em=$('#lgEmail').value.trim().toLowerCase(), pw=$('#lgPass').value;
+  const box=$('#loginMsg');
+  if(!em||!pw){ box.innerHTML='<div class="notice n-err">Please enter both your e-mail address and password.</div>'; return false; }
+  if(!/^\S+@\S+\.\S+$/.test(em)){ box.innerHTML='<div class="notice n-err">Please enter a valid e-mail address.</div>'; return false; }
+  const u=S.users.find(x=>x.email===em);
+  if(!u||pw!==(u.password||'Demo@123')){ box.innerHTML='<div class="notice n-err">Invalid e-mail address or password. Please try again.</div>'; return false; }
+  if(!u.active){ box.innerHTML='<div class="notice n-err">This account has been deactivated. Please contact the administrator.</div>'; return false; }
+  S.session=u.id; save(); toast(`Welcome, ${u.name}.`,'ok'); go(HOME[u.role]); render(); return false;
+}
+function demoLogin(id){ S.session=id; save(); const u=me(); toast(`Logged in as ${u.role} (demo).`,'ok'); go(HOME[u.role]); render(); }
+function registerForm(){
+  return `<h2 style="margin:0 0 4px">Create an account</h2><p class="muted" style="margin:0 0 14px">Clients can request projects. Suppliers need administrator approval before joining projects.</p>
+  <div class="tabs"><button class="${regTab==='client'?'on':''}" onclick="regTab='client';renderLogin('register')">Client registration</button><button class="${regTab==='supplier'?'on':''}" onclick="regTab='supplier';renderLogin('register')">Supplier registration</button></div>
+  <div id="regMsg"></div>
+  <form class="form" onsubmit="return doRegister(event)" novalidate>
+   <div class="two"><div><label>Full name *</label><input id="rgName"></div><div><label>Company name *</label><input id="rgCompany"></div></div>
+   <div class="two"><div><label>E-mail address *</label><input id="rgEmail" type="email"></div><div><label>Phone number</label><input id="rgPhone"></div></div>
+   ${regTab==='supplier'?`<div class="two"><div><label>Service category *</label><select id="rgCat"><option value="">Select…</option><option>Cloud hosting</option><option>Software licences</option><option>Cybersecurity services</option><option>Development tools</option></select></div><div><label>Proposed rate (RM) *</label><input id="rgRate" type="number" min="1"></div></div>
+   <div><label>Supporting documents (demonstration only)</label><div class="file-drop"><input type="file" id="rgDocs" multiple style="border:0;background:none"></div></div>`:''}
+   <div class="two"><div><label>Password *</label><input id="rgPass" type="password" placeholder="At least 8 characters"></div><div><label>Confirm password *</label><input id="rgPass2" type="password"></div></div>
+   <div class="row"><button class="btn">Register</button><a href="#/login" class="small">Back to login</a></div></form>`;
+}
+function doRegister(e){
+  e.preventDefault(); const v=(id)=>($('#'+id)?.value||'').trim(); const errs=[];
+  if(!v('rgName')) errs.push('Full name is required.'); if(!v('rgCompany')) errs.push('Company name is required.');
+  if(!/^\S+@\S+\.\S+$/.test(v('rgEmail'))) errs.push('A valid e-mail address is required.');
+  else if(S.users.some(u=>u.email===v('rgEmail').toLowerCase())) errs.push('This e-mail address is already registered.');
+  if(v('rgPass').length<8) errs.push('Password must have at least 8 characters.'); if(v('rgPass')!==v('rgPass2')) errs.push('Passwords do not match.');
+  if(regTab==='supplier'){ if(!v('rgCat')) errs.push('Service category is required.'); if(!(+v('rgRate')>0)) errs.push('Proposed rate must be greater than zero.'); }
+  if(errs.length){ $('#regMsg').innerHTML=`<div class="notice n-err">${errs.join('<br>')}</div>`; return false; }
+  const uid='U'+(S.users.length+11);
+  if(regTab==='client'){ const cid='C0'+(S.clients.length+1); S.clients.push({id:cid,company:v('rgCompany'),contact:v('rgName'),phone:v('rgPhone')}); S.users.push({id:uid,email:v('rgEmail').toLowerCase(),password:v('rgPass'),name:v('rgName'),role:'Client',clientId:cid,active:true}); }
+  else { const sid='S0'+(S.suppliers.length+1); const files=[...($('#rgDocs')?.files||[])].map(f=>f.name).join(', ')||'None uploaded';
+    S.suppliers.push({id:sid,company:v('rgCompany'),contact:v('rgName'),category:v('rgCat'),docs:files,status:'Pending'});
+    S.agreements.push({id:'AG-0'+(S.agreements.length+1),supplierId:sid,service:v('rgCat'),unit:'unit',rate:+v('rgRate'),charge:5});
+    S.users.push({id:uid,email:v('rgEmail').toLowerCase(),password:v('rgPass'),name:v('rgName'),role:'Supplier',supplierId:sid,active:true}); }
+  S.session=uid; save(); toast(regTab==='client'?'Client account created. You are now logged in.':'Supplier registration submitted. Status: Pending administrator approval.','ok'); go(HOME[me().role]); render(); return false;
+}
+
+/* ---------------- views ---------------- */
+const VIEWS={}, AFTER={};
+const myReqs=(u)=>S.requests.filter(r=>r.clientId===u.clientId);
+const kpi=(icn,v,l)=>`<div class="card kpi"><div class="kic">${ic(icn)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+
+/* Interface 2: client dashboard */
+VIEWS.dashboard=(u)=>{
+  const reqs=myReqs(u), projs=S.projects.filter(p=>reqs.some(r=>r.id===p.reqId));
+  const active=projs.filter(p=>p.status!=='Completed'); const pend=reqs.map(r=>prop(r.id)).filter(p=>p&&p.status==='Pending');
+  const awaitPay=reqs.filter(r=>r.status==='Awaiting Initial Payment');
+  const outstanding=projs.filter(p=>p.status!=='Completed').reduce((a,p)=>a+projectCost(p.ref)-paidFor(p.reqId),0);
+  const meets=S.meetings.filter(m=>projs.some(p=>p.ref===m.ref)&&m.status==='Confirmed'&&m.date>=S.today);
+  const notes=S.notifications.filter(n=>n.to===u.clientId).slice(0,5);
+  return `<div class="row between" style="margin-bottom:16px"><div><b style="font-size:16px">Good day, ${esc(u.name)}</b><div class="muted">${esc(client(u.clientId).company)}</div></div><button class="btn" onclick="go('request')">${ic('plus')} New project request</button></div>
+  <div class="grid g4" style="margin-bottom:16px">${kpi('folder',active.length,'Active projects')}${kpi('file',pend.length,'Proposals awaiting your approval')}${kpi('card',RM(outstanding),'Outstanding project balance')}${kpi('cal',meets.length,'Upcoming meetings')}</div>
+  <div class="grid g21"><div class="grid">
+   <div class="card"><h3>Project progress <a class="small" href="#/projects">View all</a></h3>
+   <table><tr><th>Reference</th><th>Project</th><th>Status</th><th style="width:30%">Progress</th></tr>${projs.map(p=>`<tr><td><b>${p.ref}</b></td><td>${esc(req(p.reqId).title)}</td><td>${badge(p.status)}</td><td>${bar(p.status==='Completed'?100:projectProgress(p.ref))}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No confirmed projects yet.</td></tr>'}</table></div>
+   <div class="card"><h3>Pending actions</h3><table><tr><th>Item</th><th>Details</th><th>Status</th><th></th></tr>
+    ${pend.map(p=>`<tr><td>${p.id}</td><td>${esc(req(p.reqId).title)} · deadline ${fmtD(p.deadline)} (${daysBetween(S.today,p.deadline)} day(s) left)</td><td>${badge(p.status)}</td><td><button class="btn sm sec" onclick="go('proposals')">Review</button></td></tr>`).join('')}
+    ${awaitPay.map(r=>`<tr><td>${r.id}</td><td>Initial payment of ${RM(requiredInitial(r.id))} for ${esc(r.title)}</td><td>${badge(r.status)}</td><td><button class="btn sm sec" onclick="go('payments')">Pay</button></td></tr>`).join('')}
+    ${S.changes.filter(c=>c.status==='Awaiting Client Approval'&&projs.some(p=>p.ref===c.ref)).map(c=>`<tr><td>${c.id}</td><td>${esc(c.title)} (+${RM(c.cost)}, +${c.days} days)</td><td>${badge(c.status)}</td><td><button class="btn sm sec" onclick="go('meetings')">Decide</button></td></tr>`).join('')}
+    ${projs.filter(p=>p.status==='Ready for Acceptance').map(p=>`<tr><td>${p.ref}</td><td>Final system ready for your acceptance</td><td>${badge(p.status)}</td><td><button class="btn sm sec" onclick="go('completion')">Accept</button></td></tr>`).join('')}
+   </table></div></div>
+   <div class="grid"><div class="card"><h3>Upcoming meetings</h3><div class="list">${meets.map(m=>`<div class="li"><div class="dot"></div><div><b>${fmtD(m.date)} · ${m.time}</b><div class="small muted">${esc(m.agenda)} (${m.ref})</div></div></div>`).join('')||'<span class="muted">No meetings scheduled.</span>'}</div></div>
+   <div class="card"><h3>${ic('bell')} Recent notifications</h3><div class="list">${notes.map(n=>`<div class="li"><div class="dot"></div><div><div>${esc(n.text)}</div><div class="small muted">${fmtD(n.date)}</div></div></div>`).join('')||'<span class="muted">No notifications.</span>'}</div></div></div></div>`;
+};
+
+/* Interface 3: project request */
+VIEWS.request=(u)=>`<div class="grid g21"><div class="card"><h3>Project request details</h3><div id="reqMsg"></div>
+ <form class="form" id="reqForm" onsubmit="return submitRequest(event)" novalidate>
+  <div class="two"><div><label>Project title *</label><input id="rqTitle" placeholder="e.g. Customer Self-Service Portal"></div>
+  <div><label>Project type *</label><select id="rqType"><option value="">Select…</option><option>Web application</option><option>Mobile application</option><option>Cloud-based solution</option><option>System integration</option><option>Software maintenance</option></select></div></div>
+  <div><label>Project description and objectives *</label><textarea id="rqDesc" placeholder="What should the solution achieve?"></textarea></div>
+  <div><label>Business requirements and required features *</label><textarea id="rqReqs" placeholder="List the main features and any other requirements"></textarea></div>
+  <div class="two"><div><label>Estimated budget (RM) *</label><input id="rqBudget" type="number" min="1" placeholder="50000"></div><div><label>Expected completion date *</label><input id="rqDue" type="date"></div></div>
+  <div><label>Supporting documents (demonstration upload – file names only are stored)</label><div class="file-drop"><input id="rqDocs" type="file" multiple style="border:0;background:none"><div class="small">PDF, DOCX or images</div></div></div>
+  <div class="row"><button class="btn">${ic('check')} Submit request</button><button type="button" class="btn ghost" onclick="go('dashboard')">Cancel</button></div></form></div>
+ <div class="card"><h3>What happens next?</h3><div class="list small">
+  <div class="li"><div class="dot"></div><div><b>1. Request recorded</b><br>NIPMS validates the form and notifies the Project Manager.</div></div>
+  <div class="li"><div class="dot"></div><div><b>2. Proposal prepared</b><br>You receive a proposal with cost, schedule, deliverables and terms.</div></div>
+  <div class="li"><div class="dot"></div><div><b>3. Approve within ${S.settings.approvalDays} days</b><br>Unanswered proposals expire and the request is cancelled.</div></div>
+  <div class="li"><div class="dot"></div><div><b>4. Initial payment (${S.settings.initialPct}%)</b><br>The project is confirmed only after Finance verifies the payment.</div></div></div>
+  <h3 style="margin-top:16px">My recent requests</h3><table>${myReqs(u).slice(-4).reverse().map(r=>`<tr><td class="small"><b>${r.id}</b><br>${esc(r.title)}</td><td>${badge(r.status)}</td></tr>`).join('')}</table></div></div>`;
+function submitRequest(e){
+  e.preventDefault(); const u=me(); const f={title:'rqTitle',type:'rqType',desc:'rqDesc',reqs:'rqReqs',budget:'rqBudget',due:'rqDue'}; const errs=[];
+  Object.values(f).forEach(id=>$('#'+id).classList.remove('invalid'));
+  const val=(id)=>$('#'+id).value.trim();
+  for(const [k,id] of Object.entries(f)) if(!val(id)){ $('#'+id).classList.add('invalid'); errs.push(id); }
+  let msg=errs.length?'Please complete all required fields marked with *.':'';
+  if(!msg && !(+val('rqBudget')>0)){ msg='Estimated budget must be greater than zero.'; $('#rqBudget').classList.add('invalid'); }
+  if(!msg && val('rqDue')<=S.today){ msg='Expected completion date must be after today.'; $('#rqDue').classList.add('invalid'); }
+  if(msg){ $('#reqMsg').innerHTML=`<div class="notice n-err">${msg}</div>`; toast('Request not submitted: '+msg,'err'); return false; }
+  const id='REQ-0'+(S.nextReq++); const docs=[...$('#rqDocs').files].map(x=>x.name);
+  S.requests.push({id,clientId:u.clientId,title:val('rqTitle'),type:val('rqType'),desc:val('rqDesc'),reqs:val('rqReqs'),budget:+val('rqBudget'),due:val('rqDue'),docs,status:'Submitted',created:S.today});
+  notify(u.clientId,`Request ${id} submitted. The Project Manager will prepare a proposal.`); save();
+  $('#view').innerHTML=`<div class="card" style="max-width:640px"><div class="notice n-ok"><b>Request submitted successfully.</b></div><dl class="dl"><dt>Request ID</dt><dd>${id}</dd><dt>Project title</dt><dd>${esc(val('rqTitle')||req(id).title)}</dd><dt>Status</dt><dd>${badge('Submitted')}</dd><dt>Documents</dt><dd>${docs.join(', ')||'None'}</dd></dl><div class="row" style="margin-top:14px"><button class="btn" onclick="go('dashboard')">Back to dashboard</button><button class="btn ghost" onclick="render()">Submit another</button></div></div>`;
+  toast(`Request ${id} submitted. Project Manager notified.`,'ok'); return false;
+}
+
+/* Interface 4: proposals (client view and PM view) */
+VIEWS.proposals=(u)=>{
+  if(u.role==='Project Manager') return pmProposals();
+  const reqs=myReqs(u); const ps=reqs.map(r=>prop(r.id)).filter(Boolean).sort((a,b)=>b.issued.localeCompare(a.issued));
+  const sel=ps.find(p=>p.id===window._selProp)||ps.find(p=>p.status==='Pending')||ps[0];
+  return `<div class="grid g21"><div class="card"><h3>Proposal ${sel?sel.id:''} ${sel?badge(sel.status):''}</h3>${sel?proposalDetail(sel,true):'No proposals.'}</div>
+  <div class="card"><h3>All proposals</h3><table><tr><th>ID</th><th>Project</th><th>Status</th></tr>${ps.map(p=>`<tr style="cursor:pointer" onclick="window._selProp='${p.id}';render()"><td><b>${p.id}</b></td><td class="small">${esc(req(p.reqId).title)}</td><td>${badge(p.status)}</td></tr>`).join('')}</table>
+  <p class="small muted" style="margin-top:12px">Use the <b>+1 day / +7 days</b> demo-date buttons to show what happens when a proposal passes its approval deadline.</p></div></div>`;
+};
+function proposalDetail(p,clientView){
+  const r=req(p.reqId); const left=daysBetween(S.today,p.deadline);
+  let note='';
+  if(p.status==='Pending') note=`<div class="notice ${left<=2?'n-warn':'n-info'}">Please respond by <b>${fmtD(p.deadline)}</b> (${left} day(s) left). If there is no response, the proposal expires and request ${r.id} is cancelled automatically.</div>`;
+  if(p.status==='Expired') note=`<div class="notice n-err">This proposal expired on ${fmtD(p.deadline)} without a response. Request ${r.id} was cancelled. Please submit a new request if you still need this project.</div>`;
+  if(p.status==='Rejected') note=`<div class="notice n-err">You rejected this proposal. The Project Manager has been informed.</div>`;
+  if(p.status==='Approved') note=`<div class="notice n-ok">Proposal approved. ${projByReq(r.id)?`Project confirmed as <b>${projByReq(r.id).ref}</b>.`:`The project will be confirmed after the initial payment of <b>${RM(requiredInitial(r.id))}</b> is verified by Finance.`}</div>`;
+  return note+`<dl class="dl"><dt>Request</dt><dd>${r.id} · ${esc(r.title)}</dd><dt>Client</dt><dd>${esc(client(r.clientId).company)}</dd><dt>Estimated project cost</dt><dd>${RM(p.cost)}</dd><dt>Proposed duration</dt><dd>${p.weeks} weeks</dd><dt>Deliverables</dt><dd>${esc(p.deliverables)}</dd><dt>Terms and conditions</dt><dd>${esc(p.terms)}</dd><dt>Issued</dt><dd>${fmtD(p.issued)}</dd><dt>Approval deadline</dt><dd>${fmtD(p.deadline)}</dd><dt>Initial payment (${S.settings.initialPct}%)</dt><dd>${RM(Math.round(p.cost*S.settings.initialPct/100))}</dd></dl>
+  ${clientView&&p.status==='Pending'?`<div class="row" style="margin-top:16px"><button class="btn ok" onclick="decideProposal('${p.id}','Approved')">${ic('check')} Approve proposal</button><button class="btn danger" onclick="decideProposal('${p.id}','Rejected')">Reject proposal</button></div>`:''}
+  ${clientView&&p.status==='Approved'&&!projByReq(r.id)?`<div style="margin-top:14px"><button class="btn" onclick="go('payments')">${ic('card')} Go to initial payment</button></div>`:''}`;
+}
+function decideProposal(id,decision){
+  const p=S.proposals.find(x=>x.id===id); runExpiryCheck();
+  if(p.status!=='Pending'){ toast(`This proposal can no longer be changed (status: ${p.status}).`,'err'); render(); return; }
+  if(decision==='Rejected' && !confirm('Reject this proposal? The request will be closed.')) return;
+  const r=req(p.reqId); p.status=decision;
+  if(decision==='Approved'){ r.status='Awaiting Initial Payment'; notify(r.clientId,`You approved ${p.id}. Please submit the initial payment of ${RM(requiredInitial(r.id))}.`); toast(`Proposal ${p.id} approved. Initial payment of ${RM(requiredInitial(r.id))} is now required.`,'ok'); }
+  else { r.status='Closed (Rejected)'; toast(`Proposal ${p.id} rejected. The Project Manager has been notified.`); }
+  window._selProp=id; save(); render();
+}
+function pmProposals(){
+  const subs=S.requests.filter(r=>r.status==='Submitted');
+  return `<div class="card" style="margin-bottom:16px"><h3>New requests awaiting a proposal</h3><table><tr><th>Request</th><th>Client</th><th>Title</th><th>Budget</th><th>Expected completion</th><th>Documents</th><th></th></tr>
+   ${subs.map(r=>`<tr><td><b>${r.id}</b></td><td>${esc(client(r.clientId).company)}</td><td>${esc(r.title)}<div class="small muted">${esc(r.reqs)}</div></td><td>${RM(r.budget)}</td><td>${fmtD(r.due)}</td><td class="small">${r.docs.join(', ')||'-'}</td><td><button class="btn sm" onclick="openProposalForm('${r.id}')">Prepare proposal</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No requests waiting.</td></tr>'}</table></div>
+   <div class="card"><h3>Proposal tracking</h3><table><tr><th>Proposal</th><th>Request</th><th>Client</th><th>Cost</th><th>Deadline</th><th>Status</th></tr>
+   ${S.proposals.slice().sort((a,b)=>b.issued.localeCompare(a.issued)).map(p=>`<tr><td><b>${p.id}</b></td><td>${esc(req(p.reqId).title)}</td><td>${esc(client(req(p.reqId).clientId).company)}</td><td>${RM(p.cost)}</td><td>${fmtD(p.deadline)}</td><td>${badge(p.status)}</td></tr>`).join('')}</table></div>`;
+}
+function openProposalForm(reqId){
+  const r=req(reqId);
+  modal(`<h2>Prepare proposal for ${r.id}: ${esc(r.title)}</h2><div id="ppMsg"></div><form class="form" onsubmit="return saveProposal(event,'${reqId}')" novalidate>
+   <div class="two"><div><label>Estimated cost (RM) *</label><input id="ppCost" type="number" value="${Math.round(r.budget*0.95)}"></div><div><label>Proposed duration (weeks) *</label><input id="ppWeeks" type="number" value="12"></div></div>
+   <div><label>Deliverables *</label><textarea id="ppDel">${esc(r.title)}, user guide and training session</textarea></div>
+   <div><label>Terms and conditions *</label><textarea id="ppTerms">${S.settings.initialPct}% initial payment; balance on acceptance. Chargeable changes need client approval.</textarea></div>
+   <div class="notice n-info">Approval deadline will be ${fmtD(addDays(S.today,S.settings.approvalDays))} (${S.settings.approvalDays} days from today).</div>
+   <div class="row"><button class="btn">Send proposal to client</button><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+}
+function saveProposal(e,reqId){
+  e.preventDefault(); const cost=+$('#ppCost').value, wk=+$('#ppWeeks').value;
+  if(!(cost>0)||!(wk>0)||!$('#ppDel').value.trim()||!$('#ppTerms').value.trim()){ $('#ppMsg').innerHTML='<div class="notice n-err">Cost, duration, deliverables and terms are all required.</div>'; return false; }
+  const r=req(reqId); const id='PRO-'+reqId.slice(4);
+  S.proposals.push({id,reqId,cost,weeks:wk,deliverables:$('#ppDel').value.trim(),terms:$('#ppTerms').value.trim(),issued:S.today,deadline:addDays(S.today,S.settings.approvalDays),status:'Pending'});
+  r.status='Proposal Sent'; notify(r.clientId,`Proposal ${id} is ready. Please respond by ${fmtD(addDays(S.today,S.settings.approvalDays))}.`);
+  save(); closeModal(); toast(`Proposal ${id} sent to ${client(r.clientId).company}.`,'ok'); render(); return false;
+}
+
+/* Interface 5: payment and project confirmation (client) */
+VIEWS.payments=(u)=>{
+  const reqs=myReqs(u);
+  const due=reqs.filter(r=>r.status==='Awaiting Initial Payment');
+  const pays=S.payments.filter(p=>reqs.some(r=>r.id===p.reqId));
+  const sel=due[0];
+  let form='';
+  if(sel){ const p=prop(sel.id), need=requiredInitial(sel.id), paid=paidFor(sel.id), pending=S.payments.find(x=>x.reqId===sel.id&&x.status==='Pending Verification');
+    form=`<div class="card"><h3>Initial payment for ${sel.id} · ${esc(sel.title)}</h3>
+     <div class="grid g3" style="margin-bottom:14px">${kpi('file',RM(p.cost),'Total project cost')}${kpi('card',RM(need),`Required initial payment (${S.settings.initialPct}%)`)}${kpi('money',RM(p.cost-paid),'Outstanding balance')}</div>
+     ${pending?`<div class="notice n-warn">Payment ${pending.id} (${RM(pending.amount)}) is waiting for Finance Officer verification. The project stays <b>Unconfirmed</b> until it is verified.</div>`:''}
+     <div class="notice n-info">Online card payment is not part of this system. Please pay by bank transfer and enter the transfer reference below; the Finance Officer will verify it.</div>
+     <div id="payMsg"></div><form class="form" onsubmit="return submitPayment(event,'${sel.id}')" novalidate>
+     <div class="two"><div><label>Amount transferred (RM) *</label><input id="pyAmt" type="number" value="${need}"></div><div><label>Bank transfer reference *</label><input id="pyRef" placeholder="e.g. HLB-TRX-12345"></div></div>
+     <div class="two"><div><label>Transfer date *</label><input id="pyDate" type="date" value="${S.today}"></div><div><label>Payment slip (demonstration upload)</label><input id="pySlip" type="file"></div></div>
+     <div><button class="btn" ${pending?'disabled':''}>${ic('card')} Submit payment details</button></div></form></div>`; }
+  const confirmed=S.projects.filter(p=>reqs.some(r=>r.id===p.reqId)).slice(-1)[0];
+  return `${form||'<div class="notice n-info">No initial payment is currently required. Approve a pending proposal first.</div>'}
+  ${confirmed?`<div class="card" style="margin-top:16px"><h3>Latest project confirmation</h3><div class="row" style="gap:24px"><div><div class="small muted">Project reference number</div><div style="font-size:22px;font-weight:700;color:var(--blue)">${confirmed.ref}</div></div><div><div class="small muted">Project</div><b>${esc(req(confirmed.reqId).title)}</b></div><div><div class="small muted">Status</div>${badge(confirmed.status)}</div></div></div>`:''}
+  <div class="card" style="margin-top:16px"><h3>My payment records</h3><table><tr><th>Payment</th><th>Request / Project</th><th>Type</th><th>Amount</th><th>Transfer ref.</th><th>Date</th><th>Status</th></tr>
+  ${pays.slice().reverse().map(p=>`<tr><td>${p.id}</td><td>${p.reqId}${projByReq(p.reqId)?' / '+projByReq(p.reqId).ref:''}</td><td>${p.type}</td><td>${RM(p.amount)}</td><td>${esc(p.ref)}</td><td>${fmtD(p.date)}</td><td>${badge(p.status)}</td></tr>`).join('')}</table></div>`;
+};
+function submitPayment(e,reqId){
+  e.preventDefault(); const amt=+$('#pyAmt').value, ref=$('#pyRef').value.trim(), dt=$('#pyDate').value;
+  if(!(amt>0)||!ref||!dt){ $('#payMsg').innerHTML='<div class="notice n-err">Amount, transfer reference and transfer date are required.</div>'; return false; }
+  const id='PAY-00'+(S.nextPay++); S.payments.push({id,reqId,type:'Initial',amount:amt,ref,date:dt,status:'Pending Verification'});
+  const need=requiredInitial(reqId); save();
+  toast(amt<need?`Payment ${id} recorded, but it is below the required ${RM(need)}. Finance may mark it incomplete.`:`Payment ${id} submitted for Finance verification. Project remains Unconfirmed until verified.`, amt<need?'err':'ok'); render(); return false;
+}
+
+/* Interface 6: project and team management */
+VIEWS.pmdash=(u)=>{
+  const act=S.projects.filter(p=>p.status!=='Completed');
+  const overdue=S.tasks.filter(t=>t.status!=='Done'&&t.due<S.today);
+  return `<div class="grid g4" style="margin-bottom:16px">${kpi('folder',act.length,'Active projects')}${kpi('file',S.requests.filter(r=>r.status==='Submitted').length,'Requests awaiting proposal')}${kpi('swap',S.changes.filter(c=>c.status==='Awaiting PM Evaluation').length,'Changes to evaluate')}${kpi('task',overdue.length,'Overdue tasks')}</div>
+  <div class="grid g21"><div class="card"><h3>Projects <a class="small" href="#/projects">Open project management</a></h3>${projectTable(act)}</div>
+  <div class="card"><h3>Team availability</h3><table>${S.employees.map(e=>`<tr><td><b>${e.name}</b><div class="small muted">${e.title}</div></td><td>${badge(e.avail)}</td></tr>`).join('')}</table></div></div>`;
+};
+function projectTable(list){
+  return `<table><tr><th>Reference</th><th>Project</th><th>Client</th><th>Status</th><th style="width:22%">Progress</th></tr>${list.map(p=>`<tr style="cursor:pointer" onclick="window._selProj='${p.ref}';go('projects')"><td><b>${p.ref}</b></td><td>${esc(req(p.reqId).title)}</td><td class="small">${esc(client(req(p.reqId).clientId).company)}</td><td>${badge(p.status)}</td><td>${bar(p.status==='Completed'?100:projectProgress(p.ref))}</td></tr>`).join('')}</table>`;
+}
+let projTab='tasks';
+VIEWS.projects=(u)=>{
+  let list=S.projects;
+  if(u.role==='Client') list=list.filter(p=>req(p.reqId).clientId===u.clientId);
+  if(u.role==='Project Team Member') list=list.filter(p=>p.team.includes(u.empId));
+  const q=(window._projQ||'').toLowerCase(), st=window._projSt||'';
+  const shown=list.filter(p=>(!q||(p.ref+req(p.reqId).title+client(req(p.reqId).clientId).company).toLowerCase().includes(q))&&(!st||p.status===st));
+  const p=proj(window._selProj)&&list.includes(proj(window._selProj))?proj(window._selProj):list.find(x=>x.status!=='Completed')||list[0];
+  const canEdit=u.role==='Project Manager';
+  const myTasks=u.role==='Project Team Member'?S.tasks.filter(t=>t.emp===u.empId):[];
+  return `${u.role==='Project Team Member'?`<div class="card" style="margin-bottom:16px"><h3>My assigned tasks</h3><table><tr><th>Task</th><th>Project</th><th>Due</th><th>Status</th><th style="width:28%">Update progress</th></tr>${myTasks.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${t.ref}</td><td>${fmtD(t.due)}</td><td>${badge(t.status)}</td><td><div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="100" step="10" value="${t.progress}" oninput="this.nextElementSibling.textContent=this.value+'%'" onchange="updateTask('${t.id}',this.value)"><span class="small" style="width:38px">${t.progress}%</span></div></td></tr>`).join('')}</table></div>`:''}
+  <div class="card" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">Projects</h3><div class="row"><input style="width:220px" placeholder="Search reference, title or client" value="${esc(window._projQ||'')}" onchange="window._projQ=this.value;render()"><select style="width:190px" onchange="window._projSt=this.value;render()"><option value="">All statuses</option>${['Confirmed','In Progress','Ready for Acceptance','Completed'].map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  <div style="margin-top:10px">${projectTable(shown)||''}</div></div>
+  ${p?projectDetail(p,canEdit,u):''}`;
+};
+function projectDetail(p,canEdit,u){
+  const r=req(p.reqId), tasks=S.tasks.filter(t=>t.ref===p.ref), ms=S.milestones.filter(m=>m.ref===p.ref);
+  const tabs=[['tasks','Tasks'],['team','Team allocation'],['schedule','Schedule & milestones'],['issues','Issues & documents']];
+  let body='';
+  if(projTab==='tasks') body=`<table><tr><th>Task</th><th>Assigned to</th><th>Due</th><th>Status</th><th style="width:26%">Progress</th></tr>${tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${emp(t.emp).name}</td><td>${fmtD(t.due)}</td><td>${badge(t.status)}</td><td>${(canEdit||(u.empId===t.emp))&&p.status!=='Completed'?`<div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="100" step="10" value="${t.progress}" oninput="this.nextElementSibling.textContent=this.value+'%'" onchange="updateTask('${t.id}',this.value)"><span class="small" style="width:38px">${t.progress}%</span></div>`:bar(t.progress)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No tasks yet.</td></tr>'}</table>
+   ${canEdit&&p.status!=='Completed'?`<form class="row" style="margin-top:12px" onsubmit="return addTask(event,'${p.ref}')"><input id="tkTitle" placeholder="New task title" style="flex:2"><select id="tkEmp" style="flex:1">${p.team.map(id=>`<option value="${id}">${emp(id).name}</option>`).join('')}</select><input id="tkDue" type="date" style="flex:1" value="${addDays(S.today,14)}"><button class="btn sm">${ic('plus')} Assign task</button></form>`:''}`;
+  if(projTab==='team') body=`<table><tr><th>Employee</th><th>Role</th><th>Skills</th><th>Availability</th><th></th></tr>${S.employees.map(e=>{const on=p.team.includes(e.id);return `<tr><td><b>${e.name}</b></td><td>${e.title}</td><td class="small">${e.skills.join(', ')}</td><td>${badge(e.avail)}</td><td>${canEdit&&p.status!=='Completed'?(on?(e.id==='E01'?'<span class="small muted">Project Manager</span>':`<button class="btn sm danger" onclick="toggleAlloc('${p.ref}','${e.id}')">Remove</button>`):`<button class="btn sm sec" onclick="toggleAlloc('${p.ref}','${e.id}')">Allocate</button>`):(on?badge('Active'):'')}</td></tr>`}).join('')}</table>`;
+  if(projTab==='schedule') body=`<div class="grid g2"><div>${canEdit&&p.status!=='Completed'?`<form class="form" onsubmit="return saveSchedule(event,'${p.ref}')"><div class="two"><div><label>Start date</label><input id="scStart" type="date" value="${p.start}"></div><div><label>Planned end date</label><input id="scEnd" type="date" value="${p.end}"></div></div><button class="btn sm">Save schedule</button></form>`:`<dl class="dl"><dt>Start</dt><dd>${fmtD(p.start)}</dd><dt>Planned end</dt><dd>${fmtD(p.end)}</dd></dl>`}</div>
+   <div><table><tr><th>Milestone</th><th>Due</th><th>Status</th></tr>${ms.map(m=>`<tr><td>${esc(m.name)}</td><td>${fmtD(m.due)}</td><td>${canEdit&&!m.done&&p.status!=='Completed'?`<button class="btn sm sec" onclick="doneMilestone('${m.id}')">Mark complete</button>`:badge(m.done?'Completed':'Pending')}</td></tr>`).join('')}</table>
+   ${canEdit&&p.status!=='Completed'?`<form class="row" style="margin-top:10px" onsubmit="return addMilestone(event,'${p.ref}')"><input id="msName" placeholder="New milestone" style="flex:2"><input id="msDue" type="date" style="flex:1" value="${addDays(S.today,30)}"><button class="btn sm">Add</button></form>`:''}</div></div>`;
+  if(projTab==='issues') body=`<div class="grid g2"><div><b>Reported issues</b><table style="margin-top:8px">${p.issues.map(i=>`<tr><td>${esc(i.text)}<div class="small muted">${i.id} · ${esc(i.by)}</div></td><td>${badge(i.status)}</td><td>${canEdit&&i.status==='Open'?`<button class="btn sm sec" onclick="resolveIssue('${p.ref}','${i.id}')">Resolve</button>`:''}</td></tr>`).join('')||'<tr><td class="muted">No issues reported.</td></tr>'}</table>
+   ${u.role!=='Client'&&p.status!=='Completed'?`<form class="row" style="margin-top:10px" onsubmit="return reportIssue(event,'${p.ref}')"><input id="isText" placeholder="Describe the issue"><button class="btn sm">Report issue</button></form>`:''}</div>
+   <div><b>Project documents</b><div class="list" style="margin-top:8px">${p.docs.map(d=>`<div class="li">${ic('file')} ${esc(d)}</div>`).join('')||'<span class="muted">No documents.</span>'}</div>${u.role!=='Client'&&p.status!=='Completed'?`<div class="file-drop" style="margin-top:8px"><input type="file" multiple onchange="uploadDocs('${p.ref}',this)" style="border:0;background:none"><div class="small">Demonstration upload – only file names are stored</div></div>`:''}</div></div>`;
+  const projectedAccept=p.status==='In Progress'&&ms.length&&ms.every(m=>m.done)&&tasks.every(t=>t.progress===100);
+  return `<div class="card"><div class="row between"><div><h3 style="margin:0">${p.ref} · ${esc(r.title)} ${badge(p.status)}</h3><div class="small muted" style="margin-top:4px">${esc(client(r.clientId).company)} · ${fmtD(p.start)} – ${fmtD(p.end)} · Team: ${p.team.map(id=>emp(id).name).join(', ')}</div></div>
+   <div style="width:220px">${bar(p.status==='Completed'?100:projectProgress(p.ref))}</div></div>
+   ${canEdit&&projectedAccept?`<div class="notice n-ok" style="margin-top:12px">All tasks and milestones are complete. <button class="btn sm ok" onclick="readyForAcceptance('${p.ref}')">Submit for client acceptance</button></div>`:''}
+   <div class="tabs" style="margin-top:12px">${tabs.map(t=>`<button class="${projTab===t[0]?'on':''}" onclick="projTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${body}</div>`;
+}
+function updateTask(id,v){ const t=S.tasks.find(x=>x.id===id); t.progress=+v; t.status=t.progress===100?'Done':t.progress>0?'In Progress':'Not Started'; const p=proj(t.ref); if(p.status==='Confirmed'&&t.progress>0) p.status='In Progress'; save(); toast(`Task "${t.title}" updated to ${v}%. Project progress is now ${projectProgress(t.ref)}%.`,'ok'); render(); }
+function addTask(e,ref){ e.preventDefault(); const title=$('#tkTitle').value.trim(); if(!title){ toast('Please enter a task title.','err'); return false; } S.tasks.push({id:'T-'+(S.nextTask++),ref,title,emp:$('#tkEmp').value,due:$('#tkDue').value,progress:0,status:'Not Started'}); save(); toast(`Task assigned to ${emp($('#tkEmp').value).name}.`,'ok'); render(); return false; }
+function toggleAlloc(ref,eid){ const p=proj(ref), e=emp(eid); if(p.team.includes(eid)){ if(S.tasks.some(t=>t.ref===ref&&t.emp===eid&&t.status!=='Done')){ toast(`${e.name} still has open tasks on this project.`,'err'); return; } p.team=p.team.filter(x=>x!==eid); toast(`${e.name} removed from ${ref}.`); }
+  else { if(e.avail==='Fully booked'){ toast(`${e.name} is fully booked and cannot be allocated.`,'err'); return; } p.team.push(eid); toast(`${e.name} (${e.skills.join(', ')}) allocated to ${ref}.`,'ok'); } save(); render(); }
+function saveSchedule(e,ref){ e.preventDefault(); const s=$('#scStart').value, en=$('#scEnd').value; if(!s||!en||en<=s){ toast('End date must be after the start date.','err'); return false; } const p=proj(ref); p.start=s; p.end=en; if(p.status==='Confirmed') p.status='In Progress'; save(); toast('Project schedule saved.','ok'); render(); return false; }
+function addMilestone(e,ref){ e.preventDefault(); const n=$('#msName').value.trim(); if(!n){ toast('Please enter a milestone name.','err'); return false; } S.milestones.push({id:'MS-'+Date.now(),ref,name:n,due:$('#msDue').value,done:false}); save(); toast('Milestone added.','ok'); render(); return false; }
+function doneMilestone(id){ const m=S.milestones.find(x=>x.id===id); m.done=true; save(); toast(`Milestone "${m.name}" completed.`,'ok'); render(); }
+function reportIssue(e,ref){ e.preventDefault(); const t=$('#isText').value.trim(); if(!t){ toast('Please describe the issue.','err'); return false; } const p=proj(ref); p.issues.push({id:'IS-0'+(p.issues.length+2),text:t,by:me().name,status:'Open'}); save(); toast('Issue reported to the Project Manager.','ok'); render(); return false; }
+function resolveIssue(ref,id){ proj(ref).issues.find(i=>i.id===id).status='Resolved'; save(); toast('Issue marked as resolved.','ok'); render(); }
+function uploadDocs(ref,input){ const names=[...input.files].map(f=>f.name); proj(ref).docs.push(...names); save(); toast(`${names.length} document(s) added (file names only).`,'ok'); render(); }
+function readyForAcceptance(ref){ const p=proj(ref); p.status='Ready for Acceptance'; notify(req(p.reqId).clientId,`${ref} is ready for your final acceptance.`); save(); toast(`${ref} submitted for client acceptance.`,'ok'); render(); }
+
+/* Interface 7: meetings and change requests */
+VIEWS.meetings=(u)=>{
+  let projs=S.projects.filter(p=>p.status!=='Completed');
+  if(u.role==='Client') projs=projs.filter(p=>req(p.reqId).clientId===u.clientId);
+  if(u.role==='Project Team Member') projs=projs.filter(p=>p.team.includes(u.empId));
+  const refs=projs.map(p=>p.ref); const ms=S.meetings.filter(m=>refs.includes(m.ref)).sort((a,b)=>b.date.localeCompare(a.date)); const crs=S.changes.filter(c=>refs.includes(c.ref));
+  const opts=projs.map(p=>`<option value="${p.ref}">${p.ref} · ${esc(req(p.reqId).title)}</option>`).join('');
+  return `<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><h3>Schedule an online meeting</h3><div id="mtMsg"></div><form class="form" onsubmit="return scheduleMeeting(event)" novalidate>
+   <div><label>Project *</label><select id="mtProj">${opts}</select></div><div class="two"><div><label>Date *</label><input id="mtDate" type="date" value="${addDays(S.today,3)}"></div><div><label>Time *</label><input id="mtTime" type="time" value="10:00"></div></div>
+   <div><label>Agenda *</label><input id="mtAgenda" placeholder="e.g. Review of tracking module"></div><div><label>Participants</label><input id="mtPart" value="${esc(u.name)}, Aisyah Rahman"></div>
+   <button class="btn">${ic('cal')} Request meeting</button></form></div>
+  <div class="card"><h3>Raise a change request</h3><div id="crMsg"></div><form class="form" onsubmit="return raiseChange(event)" novalidate>
+   <div><label>Project *</label><select id="crProj">${opts}</select></div><div><label>Change title *</label><input id="crTitle" placeholder="e.g. Add export to Excel"></div>
+   <div><label>Description of the change *</label><textarea id="crDesc"></textarea></div>
+   <button class="btn">${ic('swap')} Submit change request</button></form></div></div>
+  <div class="card" style="margin-bottom:16px"><h3>Meetings</h3><table><tr><th>Date</th><th>Time</th><th>Project</th><th>Agenda</th><th>Participants</th><th>Status</th><th>Outcome</th></tr>
+   ${ms.map(m=>`<tr><td>${fmtD(m.date)}</td><td>${m.time}</td><td>${m.ref}</td><td>${esc(m.agenda)}</td><td class="small">${esc(m.participants)}</td><td>${badge(m.status)}</td><td class="small">${m.outcome?esc(m.outcome):(u.role==='Project Manager'&&m.date<=S.today&&m.status==='Confirmed'?`<button class="btn sm sec" onclick="recordOutcome('${m.id}')">Record outcome</button>`:'-')}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Change requests</h3><table><tr><th>ID</th><th>Project</th><th>Change</th><th>Raised by</th><th>Cost impact</th><th>Schedule impact</th><th>Status</th><th>Action</th></tr>
+   ${crs.map(c=>`<tr><td><b>${c.id}</b></td><td>${c.ref}</td><td>${esc(c.title)}<div class="small muted">${esc(c.desc)}</div></td><td>${esc(c.by)}</td><td>${c.cost==null?'-':RM(c.cost)}</td><td>${c.days==null?'-':'+'+c.days+' days'}</td><td>${badge(c.status)}</td><td>${changeAction(c,u)}</td></tr>`).join('')}</table>
+   <p class="small muted">Rule: a change that needs additional payment cannot start until the client approves it.</p></div>`;
+};
+function changeAction(c,u){
+  if(u.role==='Project Manager'&&c.status==='Awaiting PM Evaluation') return `<button class="btn sm" onclick="evaluateChange('${c.id}')">Evaluate</button>`;
+  if(u.role==='Client'&&c.status==='Awaiting Client Approval') return `<div class="row"><button class="btn sm ok" onclick="clientChange('${c.id}',true)">Approve</button><button class="btn sm danger" onclick="clientChange('${c.id}',false)">Reject</button></div>`;
+  if(c.status==='Awaiting Client Approval') return '<span class="small muted">Work on hold</span>';
+  return '-';
+}
+function scheduleMeeting(e){
+  e.preventDefault(); const d=$('#mtDate').value,t=$('#mtTime').value,a=$('#mtAgenda').value.trim(),ref=$('#mtProj').value;
+  if(!ref){ $('#mtMsg').innerHTML='<div class="notice n-err">No active project is available for meetings.</div>'; return false; }
+  if(!d||!t||!a){ $('#mtMsg').innerHTML='<div class="notice n-err">Date, time and agenda are required.</div>'; return false; }
+  if(d<S.today){ $('#mtMsg').innerHTML='<div class="notice n-err">The meeting date cannot be in the past.</div>'; return false; }
+  const clash=S.meetings.find(m=>m.date===d&&m.time===t&&m.status==='Confirmed');
+  if(clash){ $('#mtMsg').innerHTML=`<div class="notice n-err">Time clash: ${clash.id} (${esc(clash.agenda)}) is already booked at this time. Please choose another slot.</div>`; return false; }
+  const id='MT-'+(S.nextMeet++); S.meetings.push({id,ref,date:d,time:t,agenda:a,participants:$('#mtPart').value,status:'Confirmed',outcome:''});
+  notify(req(proj(ref).reqId).clientId,`Meeting ${id} on ${fmtD(d)} ${t} confirmed.`); save(); toast(`Meeting confirmed for ${fmtD(d)} at ${t}. Participants notified.`,'ok'); render(); return false;
+}
+function recordOutcome(id){ const o=prompt('Meeting outcome:'); if(!o) return; const m=S.meetings.find(x=>x.id===id); m.outcome=o; m.status='Completed'; save(); toast('Meeting outcome recorded.','ok'); render(); }
+function raiseChange(e){
+  e.preventDefault(); const ref=$('#crProj').value,t=$('#crTitle').value.trim(),d=$('#crDesc').value.trim();
+  if(!ref||!t||!d){ $('#crMsg').innerHTML='<div class="notice n-err">Project, title and description are required.</div>'; return false; }
+  const id='CR-00'+(S.nextCR++); S.changes.push({id,ref,title:t,desc:d,by:me().name,cost:null,days:null,status:'Awaiting PM Evaluation'}); save(); toast(`Change request ${id} submitted. Waiting for Project Manager evaluation.`,'ok'); render(); return false;
+}
+function evaluateChange(id){
+  const c=S.changes.find(x=>x.id===id);
+  modal(`<h2>Evaluate ${c.id}: ${esc(c.title)}</h2><p class="muted">${esc(c.desc)}</p><form class="form" onsubmit="return saveEvaluation(event,'${id}')">
+  <div class="two"><div><label>Additional cost (RM)</label><input id="evCost" type="number" min="0" value="0"></div><div><label>Schedule impact (days)</label><input id="evDays" type="number" min="0" value="0"></div></div>
+  <div><label>Resource impact</label><input id="evRes" placeholder="e.g. 1 extra engineer for 1 week"></div>
+  <div class="notice n-info">If the additional cost is above RM 0, the client must approve the change before work begins.</div>
+  <div class="row"><button class="btn">Save evaluation</button><button type="button" class="btn danger" onclick="rejectChange('${id}')">Reject change</button><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button></div></form>`);
+}
+function saveEvaluation(e,id){ e.preventDefault(); const c=S.changes.find(x=>x.id===id); c.cost=Math.max(0,+$('#evCost').value||0); c.days=Math.max(0,+$('#evDays').value||0);
+  if(c.cost>0){ c.status='Awaiting Client Approval'; notify(req(proj(c.ref).reqId).clientId,`Change ${c.id} needs your approval (${RM(c.cost)}, +${c.days} days).`); toast(`${c.id} needs client approval because it adds ${RM(c.cost)}. Work is on hold.`); }
+  else { c.status='Approved'; toast(`${c.id} approved by the Project Manager (no extra cost).`,'ok'); }
+  save(); closeModal(); render(); return false; }
+function rejectChange(id){ const c=S.changes.find(x=>x.id===id); c.status='Rejected'; save(); closeModal(); toast(`${c.id} rejected.`); render(); }
+function clientChange(id,ok){ const c=S.changes.find(x=>x.id===id); c.status=ok?'Approved':'Rejected';
+  if(ok){ const p=proj(c.ref); S.tasks.push({id:'T-'+(S.nextTask++),ref:c.ref,title:'Implement '+c.id+': '+c.title,emp:p.team.find(x=>x!=='E01')||'E01',due:addDays(S.today,c.days+7),progress:0,status:'Not Started'}); }
+  save(); toast(ok?`${c.id} approved. Project cost increased by ${RM(c.cost)} and a new task was created.`:`${c.id} rejected. No change to the project.`, ok?'ok':''); render(); }
+
+/* Interface 8: supplier management */
+VIEWS.suppliers=(u)=>{
+  const admin=u.role==='Administrator'; const f=window._supF||'';
+  const list=S.suppliers.filter(s=>!f||s.status===f);
+  const activeProjects=S.projects.filter(p=>p.status!=='Completed');
+  return `<div class="grid g4" style="margin-bottom:16px">${kpi('truck',S.suppliers.length,'Registered suppliers')}${kpi('check',S.suppliers.filter(s=>s.status==='Approved').length,'Approved')}${kpi('clock',S.suppliers.filter(s=>s.status==='Pending').length,'Pending approval')}${kpi('file',S.agreements.length,'Service agreements')}</div>
+  <div class="card" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">Suppliers</h3><select style="width:180px" onchange="window._supF=this.value;render()"><option value="">All statuses</option>${['Pending','Approved','Rejected'].map(s=>`<option ${s===f?'selected':''}>${s}</option>`).join('')}</select></div>
+  <table style="margin-top:10px"><tr><th>ID</th><th>Company</th><th>Contact</th><th>Category</th><th>Documents</th><th>Status</th>${admin?'<th>Action</th>':''}</tr>
+  ${list.map(s=>`<tr><td>${s.id}</td><td><b>${esc(s.company)}</b></td><td>${esc(s.contact)}</td><td>${esc(s.category)}</td><td class="small">${esc(s.docs)}</td><td>${badge(s.status)}</td>${admin?`<td>${s.status==='Pending'?`<div class="row"><button class="btn sm ok" onclick="decideSupplier('${s.id}','Approved')">Approve</button><button class="btn sm danger" onclick="decideSupplier('${s.id}','Rejected')">Reject</button></div>`:'-'}</td>`:''}</tr>`).join('')}</table></div>
+  <div class="grid g2"><div class="card"><h3>Service agreements and rates</h3><table><tr><th>Agreement</th><th>Supplier</th><th>Service</th><th>Rate</th><th>Service charge</th></tr>
+   ${S.agreements.map(a=>`<tr><td>${a.id}</td><td>${esc(sup(a.supplierId).company)} ${sup(a.supplierId).status!=='Approved'?badge(sup(a.supplierId).status):''}</td><td>${esc(a.service)}</td><td>${RM(a.rate)} / ${a.unit}</td><td>${a.charge}%</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Assign supplier service to a project</h3><div id="suMsg"></div><form class="form" onsubmit="return assignService(event)">
+   <div><label>Service agreement</label><select id="suAg">${S.agreements.map(a=>`<option value="${a.id}">${a.id} · ${esc(sup(a.supplierId).company)} – ${esc(a.service)} (${sup(a.supplierId).status})</option>`).join('')}</select></div>
+   <div class="two"><div><label>Project</label><select id="suProj">${activeProjects.map(p=>`<option>${p.ref}</option>`).join('')}</select></div><div><label>Quantity this month</label><input id="suQty" type="number" min="1" value="1"></div></div>
+   <button class="btn sm">Record service usage</button></form>
+   <h3 style="margin-top:16px">Assigned supplier services (${S.today.slice(0,7)})</h3><table><tr><th>Project</th><th>Supplier service</th><th>Qty</th><th>Amount</th></tr>${S.usage.filter(x=>x.month===S.today.slice(0,7)).map(x=>`<tr><td>${x.ref}</td><td>${esc(sup(ag(x.agId).supplierId).company)} – ${esc(ag(x.agId).service)}</td><td>${x.qty}</td><td>${RM(x.qty*ag(x.agId).rate)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No usage recorded this month.</td></tr>'}</table></div></div>`;
+};
+function decideSupplier(id,st){ const s=sup(id); s.status=st; save(); toast(`${s.company} ${st==='Approved'?'approved. It can now be assigned to projects.':'rejected.'}`, st==='Approved'?'ok':''); render(); }
+function assignService(e){ e.preventDefault(); const a=ag($('#suAg').value), s=sup(a.supplierId);
+  if(s.status!=='Approved'){ $('#suMsg').innerHTML=`<div class="notice n-err">${esc(s.company)} is ${s.status.toLowerCase()} and cannot take part in projects until the administrator approves its registration and service agreement.</div>`; toast('Supplier not approved – service not assigned.','err'); return false; }
+  const ref=$('#suProj').value; if(!ref){ toast('No active project selected.','err'); return false; }
+  S.usage.push({id:'SU-'+Date.now(),agId:a.id,ref,month:S.today.slice(0,7),qty:Math.max(1,+$('#suQty').value||1)}); save(); toast(`Service usage recorded for ${ref}.`,'ok'); render(); return false; }
+
+/* Supplier's own account */
+VIEWS.supplier=(u)=>{ const s=sup(u.supplierId); const ags=S.agreements.filter(a=>a.supplierId===s.id); const sts=S.statements.filter(x=>x.supplierId===s.id);
+  return `${s.status!=='Approved'?`<div class="notice n-warn">Your registration is <b>${s.status}</b>. You cannot be assigned to NovaTech projects until the administrator approves your registration and service agreement.</div>`:''}
+  <div class="grid g2"><div class="card"><h3>Company profile ${badge(s.status)}</h3><dl class="dl"><dt>Supplier ID</dt><dd>${s.id}</dd><dt>Company</dt><dd>${esc(s.company)}</dd><dt>Contact</dt><dd>${esc(s.contact)}</dd><dt>Category</dt><dd>${esc(s.category)}</dd><dt>Documents</dt><dd>${esc(s.docs)}</dd></dl></div>
+  <div class="card"><h3>Service agreements</h3><table><tr><th>Service</th><th>Rate</th><th>Service charge</th></tr>${ags.map(a=>`<tr><td>${esc(a.service)}</td><td>${RM(a.rate)} / ${a.unit}</td><td>${a.charge}%</td></tr>`).join('')}</table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Monthly payment statements</h3><table><tr><th>Statement</th><th>Month</th><th>Gross amount</th><th>Service charge</th><th>Net payable</th><th>Status</th></tr>${sts.map(x=>`<tr><td>${x.id}</td><td>${x.month}</td><td>${RM(x.gross)}</td><td>${RM(x.charge)}</td><td><b>${RM(x.net)}</b></td><td>${badge(x.status)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No statements yet.</td></tr>'}</table></div>`; };
+
+/* Interface 9: finance */
+let finTab='client';
+VIEWS.finance=(u)=>{
+  const pend=S.payments.filter(p=>p.status==='Pending Verification');
+  const verified=S.payments.filter(p=>p.status==='Verified').reduce((a,p)=>a+p.amount,0);
+  const outstanding=S.projects.filter(p=>p.status!=='Completed').reduce((a,p)=>a+projectCost(p.ref)-paidFor(p.reqId),0)+S.payments.filter(p=>p.status==='Outstanding').reduce((a,p)=>a+p.amount,0);
+  const supPayable=S.statements.filter(s=>s.status==='Issued').reduce((a,s)=>a+s.net,0);
+  const tabs=[['client','Client payments'],['supplier','Supplier statements']];
+  let body='';
+  if(finTab==='client'){ const f=window._payF||'';
+   body=`<h3>Payments awaiting verification</h3><table><tr><th>Payment</th><th>Client</th><th>Request</th><th>Type</th><th>Amount</th><th>Required</th><th>Transfer ref.</th><th>Action</th></tr>
+   ${pend.map(p=>{const r=req(p.reqId); const need=p.type==='Initial'?requiredInitial(r.id):p.amount; return `<tr><td><b>${p.id}</b></td><td>${esc(client(r.clientId).company)}</td><td>${r.id}</td><td>${p.type}</td><td>${RM(p.amount)}</td><td>${RM(need)} ${p.amount<need?badge('Incomplete'):''}</td><td>${esc(p.ref)}</td><td><div class="row"><button class="btn sm ok" onclick="verifyPayment('${p.id}')">Verify</button><button class="btn sm danger" onclick="rejectPayment('${p.id}')">Mark incomplete</button></div></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">No payments waiting for verification.</td></tr>'}</table>
+   <div class="row between" style="margin-top:18px"><h3 style="margin:0">All client payment records</h3><select style="width:200px" onchange="window._payF=this.value;render()"><option value="">All statuses</option>${['Verified','Pending Verification','Incomplete','Outstanding'].map(s=>`<option ${s===f?'selected':''}>${s}</option>`).join('')}</select></div>
+   <table style="margin-top:8px"><tr><th>Payment</th><th>Client</th><th>Request / Project</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr>${S.payments.filter(p=>!f||p.status===f).slice().reverse().map(p=>`<tr><td>${p.id}</td><td>${esc(client(req(p.reqId).clientId).company)}</td><td>${p.reqId}${projByReq(p.reqId)?' / '+projByReq(p.reqId).ref:''}</td><td>${p.type}</td><td>${RM(p.amount)}</td><td>${fmtD(p.date)}</td><td>${badge(p.status)}</td><td>${p.status==='Outstanding'?`<button class="btn sm sec" onclick="recordFinal('${p.id}')">Record receipt</button>`:''}</td></tr>`).join('')}</table>
+   <h3 style="margin-top:18px">Project balances</h3><table><tr><th>Project</th><th>Client</th><th>Proposal cost</th><th>Approved changes</th><th>Verified payments</th><th>Balance</th></tr>${S.projects.map(p=>{const c=projectCost(p.ref),pd=paidFor(p.reqId);return `<tr><td>${p.ref}</td><td>${esc(client(req(p.reqId).clientId).company)}</td><td>${RM(prop(p.reqId).cost)}</td><td>${RM(c-prop(p.reqId).cost)}</td><td>${RM(pd)}</td><td><b>${RM(c-pd)}</b></td></tr>`}).join('')}</table>`; }
+  else { const month=window._stMonth||'2027-02';
+   const months=[...new Set(S.usage.map(x=>x.month))].sort();
+   const rows=S.suppliers.filter(s=>s.status==='Approved').map(s=>{ const items=S.usage.filter(x=>x.month===month&&ag(x.agId).supplierId===s.id); const gross=items.reduce((a,x)=>a+x.qty*ag(x.agId).rate,0); const charge=items.reduce((a,x)=>a+x.qty*ag(x.agId).rate*ag(x.agId).charge/100,0); return {s,items,gross,charge,net:gross-charge,st:S.statements.find(x=>x.supplierId===s.id&&x.month===month)}; });
+   body=`<div class="row between"><h3 style="margin:0">Monthly supplier payment calculation</h3><div class="row"><label style="margin:0">Month</label><select style="width:140px" onchange="window._stMonth=this.value;render()">${months.map(m=>`<option ${m===month?'selected':''}>${m}</option>`).join('')}</select></div></div>
+   <p class="small muted">Amount = quantity × agreed rate, less the service charge in the supplier's agreement. Only approved suppliers are included.</p>
+   <table><tr><th>Supplier</th><th>Services provided</th><th>Gross amount</th><th>Service charge</th><th>Net payable</th><th>Statement</th><th>Action</th></tr>${rows.map(r=>`<tr><td><b>${esc(r.s.company)}</b></td><td class="small">${r.items.map(x=>`${x.ref}: ${x.qty} ${ag(x.agId).unit} × ${RM(ag(x.agId).rate)}`).join('<br>')||'-'}</td><td>${RM(r.gross)}</td><td>${RM(r.charge)}</td><td><b>${RM(r.net)}</b></td><td>${r.st?badge(r.st.status):badge('Not Started')}</td><td>${!r.st&&r.gross>0?`<button class="btn sm" onclick="genStatement('${r.s.id}','${month}')">Generate statement</button>`:r.st&&r.st.status==='Issued'?`<button class="btn sm ok" onclick="payStatement('${r.st.id}')">Record payment</button>`:'-'}</td></tr>`).join('')}</table>
+   <h3 style="margin-top:18px">Issued statements</h3><table><tr><th>Statement</th><th>Supplier</th><th>Month</th><th>Net payable</th><th>Status</th></tr>${S.statements.map(x=>`<tr><td>${x.id}</td><td>${esc(sup(x.supplierId).company)}</td><td>${x.month}</td><td>${RM(x.net)}</td><td>${badge(x.status)}</td></tr>`).join('')}</table>`; }
+  return `<div class="grid g4" style="margin-bottom:16px">${kpi('check',RM(verified),'Verified client payments')}${kpi('clock',pend.length,'Payments awaiting verification')}${kpi('card',RM(outstanding),'Outstanding client balances')}${kpi('truck',RM(supPayable),'Supplier statements payable')}</div>
+  <div class="card"><div class="tabs">${tabs.map(t=>`<button class="${finTab===t[0]?'on':''}" onclick="finTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${body}</div>`;
+};
+function verifyPayment(id){ const p=S.payments.find(x=>x.id===id), r=req(p.reqId);
+  if(p.type==='Initial'){ const need=requiredInitial(r.id); if(p.amount<need){ toast(`Cannot verify: ${RM(p.amount)} is below the required initial payment of ${RM(need)}. Mark it incomplete instead.`,'err'); return; } }
+  p.status='Verified'; const ref=p.type==='Initial'?tryConfirm(r.id):null; save();
+  toast(ref?`Payment verified. Proposal approved + payment verified → project confirmed as ${ref}.`:`Payment ${id} verified.`,'ok'); render(); }
+function rejectPayment(id){ const p=S.payments.find(x=>x.id===id), r=req(p.reqId); p.status='Incomplete'; notify(r.clientId,`Payment ${id} could not be verified (incomplete or invalid). Your project remains Unconfirmed. Please submit the correct payment.`); save(); toast(`Payment ${id} marked incomplete. Project remains Unconfirmed; client notified.`); render(); }
+function genStatement(sid,month){ const items=S.usage.filter(x=>x.month===month&&ag(x.agId).supplierId===sid); const gross=items.reduce((a,x)=>a+x.qty*ag(x.agId).rate,0); const charge=items.reduce((a,x)=>a+x.qty*ag(x.agId).rate*ag(x.agId).charge/100,0);
+  S.statements.push({id:`ST-${month}-${sid}`,supplierId:sid,month,gross,charge,net:gross-charge,status:'Issued'}); save(); toast(`Statement ST-${month}-${sid} issued: net payable ${RM(gross-charge)}.`,'ok'); render(); }
+function payStatement(id){ S.statements.find(x=>x.id===id).status='Paid'; save(); toast(`Payment recorded for ${id}.`,'ok'); render(); }
+function recordFinal(id){ const p=S.payments.find(x=>x.id===id); p.status='Verified'; p.ref=p.ref||'FINAL-'+id; p.date=S.today; save(); toast(`Final payment ${id} received and verified.`,'ok'); render(); }
+
+/* Interface 10: completion, feedback and reports */
+let stars={quality:0,comm:0,delivery:0,overall:0};
+VIEWS.completion=(u)=>{
+  let list=S.projects; if(u.role==='Client') list=list.filter(p=>req(p.reqId).clientId===u.clientId);
+  const ready=list.filter(p=>p.status==='Ready for Acceptance'); const done=list.filter(p=>p.status==='Completed');
+  const needFb=done.filter(p=>!S.feedback.some(f=>f.ref===p.ref));
+  return `<div class="grid g2" style="margin-bottom:16px"><div class="card"><h3>Final system acceptance</h3>
+   ${ready.map(p=>`<div class="notice n-warn"><b>${p.ref} · ${esc(req(p.reqId).title)}</b> is ready for acceptance. All milestones are complete.</div>
+   <dl class="dl"><dt>Project cost (incl. approved changes)</dt><dd>${RM(projectCost(p.ref))}</dd><dt>Verified payments</dt><dd>${RM(paidFor(p.reqId))}</dd><dt>Outstanding on acceptance</dt><dd><b>${RM(projectCost(p.ref)-paidFor(p.reqId))}</b></dd></dl>
+   ${u.role==='Client'?`<div class="row" style="margin-top:12px"><button class="btn ok" onclick="acceptProject('${p.ref}')">${ic('check')} Accept final system</button><button class="btn ghost" onclick="toast('Please raise a change request or contact your Project Manager to report remaining problems.')">Not yet</button></div>`:'<p class="small muted">Waiting for the client to accept.</p>'}`).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">')||'<span class="muted">No projects waiting for acceptance.</span>'}</div>
+   <div class="card"><h3>Client feedback and rating</h3>${u.role==='Client'&&needFb.length?`<div id="fbMsg"></div><form class="form" onsubmit="return submitFeedback(event)"><div><label>Completed project</label><select id="fbProj">${needFb.map(p=>`<option>${p.ref}</option>`).join('')}</select></div>
+     ${[['quality','Quality of service'],['comm','Communication'],['delivery','Project delivery'],['overall','Overall experience']].map(k=>`<div class="row between"><span>${k[1]}</span><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${stars[k[0]]>=n?'on':''}" onclick="stars.${k[0]}=${n};render()">★</button>`).join('')}</div></div>`).join('')}
+     <div><label>Comments</label><textarea id="fbText" placeholder="Tell us about your experience"></textarea></div><button class="btn">Submit feedback</button></form>`:'<span class="muted">Feedback can be given after a project is accepted.</span>'}</div></div>
+  <div class="card"><h3>Completed projects</h3><table><tr><th>Project</th><th>Title</th><th>Accepted on</th><th>Final cost</th><th>Balance</th><th>Rating</th></tr>${done.map(p=>{const f=S.feedback.find(x=>x.ref===p.ref);return `<tr><td><b>${p.ref}</b></td><td>${esc(req(p.reqId).title)}</td><td>${fmtD(p.accepted)}</td><td>${RM(projectCost(p.ref))}</td><td>${RM(projectCost(p.ref)-paidFor(p.reqId))}</td><td>${f?'★'.repeat(f.overall)+'<span class="muted">'+'★'.repeat(5-f.overall)+'</span>':'-'}</td></tr>`}).join('')}</table></div>`;
+};
+function acceptProject(ref){ const p=proj(ref); p.status='Completed'; p.accepted=S.today; const bal=projectCost(ref)-paidFor(p.reqId);
+  if(bal>0) S.payments.push({id:'PAY-00'+(S.nextPay++),reqId:p.reqId,type:'Final',amount:bal,ref:'',date:S.today,status:'Outstanding'});
+  save(); toast(`${ref} accepted. Completion record created. Outstanding payment: ${RM(bal)}.`,'ok'); render(); }
+function submitFeedback(e){ e.preventDefault(); if(Object.values(stars).some(v=>!v)){ $('#fbMsg').innerHTML='<div class="notice n-err">Please give a rating (1–5 stars) for every category.</div>'; return false; }
+  S.feedback.push({ref:$('#fbProj').value,...stars,comment:$('#fbText').value.trim(),date:S.today}); stars={quality:0,comm:0,delivery:0,overall:0}; save(); toast('Thank you. Your feedback has been recorded.','ok'); render(); return false; }
+
+VIEWS.reports=(u)=>{
+  const st=['Confirmed','In Progress','Ready for Acceptance','Completed']; const counts=st.map(s=>S.projects.filter(p=>p.status===s).length);
+  const rev=S.payments.filter(p=>p.status==='Verified').reduce((a,p)=>a+p.amount,0);
+  const out=S.projects.reduce((a,p)=>a+Math.max(0,projectCost(p.ref)-paidFor(p.reqId)),0);
+  const avg=S.feedback.length?(S.feedback.reduce((a,f)=>a+f.overall,0)/S.feedback.length).toFixed(1):'-';
+  const reqSt=['Submitted','Proposal Sent','Awaiting Initial Payment','Confirmed','Cancelled','Closed (Rejected)'];
+  const supSpend=S.suppliers.map(s=>({s,amt:S.usage.filter(x=>ag(x.agId).supplierId===s.id).reduce((a,x)=>a+x.qty*ag(x.agId).rate,0)}));
+  const max=Math.max(1,...supSpend.map(x=>x.amt));
+  return `<div class="grid g4" style="margin-bottom:16px">${kpi('folder',S.projects.filter(p=>p.status!=='Completed').length,'Active projects')}${kpi('money',RM(rev),'Verified payments received')}${kpi('card',RM(out),'Outstanding client balances')}${kpi('star',avg+' / 5','Average client rating')}</div>
+  <div class="grid g2" style="margin-bottom:16px"><div class="card"><h3>Project status summary</h3>${st.map((s,i)=>`<div class="bar"><span>${s}</span><div class="progress"><i style="width:${counts[i]/Math.max(1,S.projects.length)*100}%"></i></div><b>${counts[i]}</b></div>`).join('')}
+   <h3 style="margin-top:16px">Request pipeline</h3>${reqSt.map(s=>{const n=S.requests.filter(r=>r.status===s).length;return `<div class="bar"><span>${s}</span><div class="progress"><i style="width:${n/S.requests.length*100}%;background:${/Cancel|Reject/.test(s)?'var(--red)':'var(--blue)'}"></i></div><b>${n}</b></div>`}).join('')}</div>
+  <div class="card"><h3>Supplier spending (all months)</h3>${supSpend.map(x=>`<div class="bar"><span>${esc(x.s.company.replace(' (Demo)',''))}</span><div class="progress"><i style="width:${x.amt/max*100}%"></i></div><b>${RM(x.amt)}</b></div>`).join('')}
+   <h3 style="margin-top:16px">Client feedback</h3><table><tr><th>Project</th><th>Quality</th><th>Comm.</th><th>Delivery</th><th>Overall</th></tr>${S.feedback.map(f=>`<tr><td>${f.ref}</td><td>${f.quality}</td><td>${f.comm}</td><td>${f.delivery}</td><td><b>${f.overall}</b></td></tr>`).join('')}</table></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Project performance report</h3><button class="btn sm sec" onclick="exportCSV()">Export CSV</button></div><table style="margin-top:10px"><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Milestones done</th><th>Open issues</th><th>Cost</th><th>Paid</th><th>Balance</th></tr>
+   ${S.projects.map(p=>{const ms=S.milestones.filter(m=>m.ref===p.ref);return `<tr><td><b>${p.ref}</b><div class="small muted">${esc(req(p.reqId).title)}</div></td><td class="small">${esc(client(req(p.reqId).clientId).company)}</td><td>${badge(p.status)}</td><td style="width:14%">${bar(p.status==='Completed'?100:projectProgress(p.ref))}</td><td>${ms.filter(m=>m.done).length}/${ms.length}</td><td>${p.issues.filter(i=>i.status==='Open').length}</td><td>${RM(projectCost(p.ref))}</td><td>${RM(paidFor(p.reqId))}</td><td>${RM(projectCost(p.ref)-paidFor(p.reqId))}</td></tr>`}).join('')}</table></div>`;
+};
+function exportCSV(){ const rows=[['Project','Status','Progress','Cost','Paid']].concat(S.projects.map(p=>[p.ref,p.status,projectProgress(p.ref),projectCost(p.ref),paidFor(p.reqId)]));
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n')); a.download='nipms_project_report_demo.csv'; a.click(); toast('Project report exported (demonstration CSV).','ok'); }
+
+/* Administrator: user management (module 1) */
+VIEWS.admin=(u)=>`<div class="grid g4" style="margin-bottom:16px">${kpi('users',S.users.length,'User accounts')}${kpi('check',S.users.filter(x=>x.active).length,'Active accounts')}${kpi('truck',S.suppliers.filter(s=>s.status==='Pending').length,'Suppliers awaiting approval')}${kpi('shield',7,'System roles')}</div>
+ <div class="grid g21"><div class="card"><h3>User accounts and roles</h3><table><tr><th>User</th><th>E-mail</th><th>Role</th><th>Status</th><th></th></tr>${S.users.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="small">${esc(x.email)}</td><td>${esc(x.role)}</td><td>${badge(x.active?'Active':'Inactive')}</td><td>${x.id!==u.id?`<button class="btn sm ${x.active?'danger':'sec'}" onclick="toggleUser('${x.id}')">${x.active?'Deactivate':'Activate'}</button>`:''}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3>System settings</h3><form class="form" onsubmit="return saveSettings(event)"><div><label>Proposal approval period (days)</label><input id="setDays" type="number" min="1" value="${S.settings.approvalDays}"></div><div><label>Initial payment (% of project cost)</label><input id="setPct" type="number" min="1" max="100" value="${S.settings.initialPct}"></div><button class="btn sm">Save settings</button></form>
+ <p class="small muted">Business parameters are stored as settings, not fixed in code (Section 1.3.6).</p>
+ <h3 style="margin-top:16px">Role permissions (summary)</h3><table class="small"><tr><td>Client</td><td>Requests, proposals, payments, meetings, acceptance</td></tr><tr><td>Project Manager</td><td>Proposals, schedules, allocation, change evaluation</td></tr><tr><td>Team Member</td><td>Own tasks, issues, documents</td></tr><tr><td>Finance Officer</td><td>Payment verification, supplier statements</td></tr><tr><td>Administrator</td><td>Users, suppliers, settings</td></tr><tr><td>Management</td><td>Dashboards and reports</td></tr><tr><td>Supplier</td><td>Own profile, agreements, statements</td></tr></table></div></div>`;
+function toggleUser(id){ const x=S.users.find(y=>y.id===id); x.active=!x.active; save(); toast(`${x.name} ${x.active?'activated':'deactivated'}.`); render(); }
+function saveSettings(e){ e.preventDefault(); const d=+$('#setDays').value, p=+$('#setPct').value; if(!(d>0)||!(p>0&&p<=100)){ toast('Please enter valid settings.','err'); return false; } S.settings.approvalDays=d; S.settings.initialPct=p; save(); toast('Settings saved.','ok'); render(); return false; }
+
+/* expose a small API for demonstration scripts and start */
+window.NIPMS={get state(){return S;},reset:resetDemo,login:demoLogin,advanceDays};
+load(); render();
+</script>
+</body>
+</html>
